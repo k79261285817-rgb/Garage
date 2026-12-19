@@ -121,7 +121,14 @@ footer p{max-width:80ch}
 
 <section class="band">
   <h2>Затворы</h2>
-  <p id="dayRec" class="mut"></p>
+  <div class="fact" style="margin-bottom:18px">
+    <div class="form">
+      <div><label for="away">Не буду заходить, дней</label><input id="away" type="number" min="1" max="16" inputmode="numeric"></div>
+      <button id="awaySet">Выставить положения на этот срок</button>
+    </div>
+    <div id="awayOut"></div>
+  </div>
+  <h3 style="margin:0 0 4px">Прямо сейчас</h3>
   <table class="dampers stack">
     <thead><tr><th>Затвор</th><th>Где</th><th>Сейчас стоит</th><th>Рекомендация</th></tr></thead>
     <tbody id="dtab"></tbody>
@@ -199,7 +206,7 @@ const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v??'').replace(','
 const okT=t=>t!=null&&t>-60&&t<60,okR=r=>r!=null&&r>0&&r<=100;
 
 /* ---------- хранение в телефоне ---------- */
-const S={readings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:60,minT:3,wetUntil:0,wxAt:0}};
+const S={readings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:65,minT:3,wetUntil:0,wxAt:0,away:1}};
 let rec=null;
 const status=(t,err)=>{const e=$('status');e.textContent=t||'';e.className='status'+(err?' err':'')};
 const load=k=>{try{return JSON.parse(localStorage.getItem('vent:'+k)||'null')}catch(e){return null}};
@@ -306,13 +313,40 @@ function renderPlan(b){
     return `<div class="col${nd?' day':''}" title="${when(p.ts)}: ${fmt(p.t)}°, ${fmt(p.rh,0)}% · подвал ${r.l}% · гараж ${g.l}%"><div class="bx"><i style="height:${Math.max(r.l,8)}%;background:${COL[r.l]}"></i></div><div class="bx"><i style="height:${Math.max(g.l,8)}%;background:${COL[g.l]}"></i></div><span>${lbl}</span></div>`}).join('');
   $('plan').innerHTML=`<div class="rowlbl"><div>Подвал 1·2</div><div>Гараж 4·5</div></div>`+cols;
 }
-function dayPlan(b){
-  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>=now-H&&p.ts<=now+24*H);
-  if(!b||F.length<3)return'';
-  const bl=F.map(p=>decide(b,p)),gl=F.map(p=>garage(p,p.ts).l);
-  const lvl=a=>LV[Math.floor(a.reduce((s,l)=>s+LV.indexOf(l),0)/a.length)];
-  const risk=bl.filter(r=>r.risk).length,much=risk>F.length/3;
-  return `Если не будете заходить сутки: подвал ${much?5:lvl(bl.map(r=>r.l))}%, гараж ${lvl(gl)}%.`+(risk?` В ближайшие сутки ${much?'долго':'местами'} будет риск конденсата в подвале.`:'');
+/* Расчёт на срок отсутствия: для каждого положения затворов моделируем влажность подвала
+   по почасовому прогнозу и выбираем положение с наименьшим «штрафом». */
+const RHat=(ah,T)=>ah*(273.15+T)/(psat(T)*2.1674);
+let awayRes=null;
+function awayPlan(b,days){
+  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>=now-H&&p.ts<=now+days*D);
+  if(!b||F.length<3)return null;
+  const m=S.model,k=m?.ok?m.k:2,s=m?.ok?Math.max(m.s,0):0.3,c=S.cfg,Tb=b.t,sat=AH(Tb,100),coldW=Tb<c.minT+3?2:0.3;
+  const res=LV.map(L=>{
+    let ah=AH(b.t,b.rh),over=0,cond=0,cold=0,prev=F[0].ts;
+    for(const p of F){
+      const dd=Math.max(0,(p.ts-prev)/D),hh=dd*24||1;prev=p.ts;
+      ah=Math.min(Math.max(ah+(k*L/100*(AH(p.t,p.rh)-ah)+s)*dd,0.5),sat);
+      const rh=RHat(ah,Tb);
+      if(rh>c.target)over+=hh;
+      if(DEW(Tb,rh)>=Tb-2.5)cond+=hh;
+      if(L>5&&DEW(p.t,p.rh)>=Tb-1)cond+=hh*L/100;
+      if(p.t<Tb-5)cold+=hh*L/100*(p.t<-10?2:1);
+    }
+    return{L,rh:RHat(ah,Tb),over,cond,cold,score:over+cond*5+cold*coldW};
+  });
+  const best=res.slice().sort((a,b)=>a.score-b.score||Math.abs(a.L-25)-Math.abs(b.L-25))[0];
+  const gl=F.map(p=>LV.indexOf(garage(p,p.ts).l)),g=LV[Math.floor(gl.reduce((x,y)=>x+y,0)/gl.length)];
+  return{res,best,g,end:F.at(-1).ts,short:F.at(-1).ts<now+days*D-6*H,guess:!m?.ok,days};
+}
+function renderAway(b){
+  const days=Math.min(16,Math.max(1,Math.round(num($('away').value)||1)));
+  const a=awayRes=awayPlan(b,days),o=$('awayOut');
+  if(!a){o.innerHTML='<p class="mut">Для расчёта нужны показания подвала и прогноз погоды.</p>';return}
+  const dn=d=>d%10===1&&d%100!==11?'день':[2,3,4].includes(d%10)&&![12,13,14].includes(d%100)?'дня':'дней';
+  o.innerHTML=`<p class="lead" style="margin:8px 0">На ${days} ${dn(days)}, до ${when(a.end)}: подвал, затворы 1 и 2 — <b>${a.best.L}%</b>, гараж, затворы 4 и 5 — <b>${a.g}%</b>.</p>
+  <p class="mut" style="margin:0 0 8px">${a.short?`Прогноз есть только до ${when(a.end)}, расчёт сделан на этот срок. `:''}Ожидаемая влажность подвала к концу срока — около ${fmt(a.best.rh,0)}%${a.best.cond>0?`, риск конденсата примерно ${fmt(a.best.cond,0)} ч`:', конденсата не ожидается'}. ${a.guess?'Пока в истории мало данных, поэтому расчёт приблизительный и уточнится со временем.':'Расчёт учитывает, как ваш подвал вёл себя раньше.'} Температура подвала считается неизменной.</p>
+  <div class="scroll"><table><thead><tr><th>Положение 1·2</th><th>Влажность к концу</th><th>Часов выше цели</th><th>Часов риска конденсата</th><th>Выстуживание</th></tr></thead><tbody>${a.res.slice().reverse().map(r=>`<tr${r===a.best?' style="font-weight:600;color:var(--slate)"':''}><td>${r.L}%${r===a.best?' ✓':''}</td><td>${fmt(r.rh,0)}%</td><td>${fmt(r.over,0)}</td><td>${fmt(r.cond,0)}</td><td>${r.cold<1?'нет':r.cold<30?'слабое':r.cold<100?'заметное':'сильное'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="mut" style="margin:6px 0 0;font-size:14px">Выбор взвешивает всё вместе: часы выше цели, риск конденсата (самое важное) и выстуживание подвала морозным воздухом${b.t<S.cfg.minT+3?', которое сейчас особенно опасно, так как подвал близок к минимальной температуре':''}.</p>`;
 }
 function drawHist(){
   const svg=$('hist'),W=svg.clientWidth||600,days=+$('range').value,t1=Date.now(),t0=t1-days*D;
@@ -381,7 +415,7 @@ function render(){
   else if(!b)v.innerHTML=`Гараж: затворы 4 и 5 на <b>${rec.g4.l}%</b>, ${esc(rec.g4.why)}. Для подвала внесите показания датчика.`;
   else{const ch=cur&&['b1','b2','g4','g5'].some(k=>cur[k]!==rec[k].l);
     v.innerHTML=`${cur?(ch?'<span class="warn">Переставьте затворы.</span> ':'Затворы стоят правильно. '):''}Подвал: 1 и 2 на <b${rec.b1.risk?' class="warn"':''}>${rec.b1.l}%</b>, ${esc(rec.b1.why)}. Гараж: 4 и 5 на <b>${rec.g4.l}%</b>, ${esc(rec.g4.why)}.`}
-  $('dayRec').textContent=dayPlan(b);
+  renderAway(b);
   $('place').textContent=S.cfg.lat!=null?`Погода для: ${S.cfg.place||'выбранного места'} (${fmt(S.cfg.lat,2)}, ${fmt(S.cfg.lon,2)})`:'Место не выбрано.';
   $('wetNote').textContent=S.cfg.wetUntil>now?`Режим «мокрая машина» до ${when(S.cfg.wetUntil)}.`:'Нажмите, если машина заехала в снегу или мокрая: гараж 12 часов будет проветриваться сильнее.';
 }
@@ -391,7 +425,7 @@ async function getWeather(quiet){
   const c=S.cfg;if(c.lat==null){if(!quiet)status('Сначала укажите место в настройках.',1);return}
   const b=$('wx');b.disabled=true;if(!quiet)status('Загружаю погоду…');
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=temperature_2m,relative_humidity_2m&past_days=7&forecast_days=3&timezone=auto`);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=temperature_2m,relative_humidity_2m&past_days=7&forecast_days=16&timezone=auto`);
     if(!r.ok)throw new Error('сервер ответил '+r.status);
     const j=await r.json(),h=j.hourly||{};let n=0;
     (h.time||[]).forEach((t,i)=>{const ts=parse(t),tt=h.temperature_2m[i],rh=h.relative_humidity_2m[i];if(isFinite(ts)&&okT(tt)&&okR(rh)){upsert('outdoor',{id:'o'+key(ts),ts,t:tt,rh});n++}});
@@ -459,6 +493,8 @@ $('msave').addEventListener('click',()=>{
 $('asRec').addEventListener('click',()=>{if(!rec){status('Пока нечего рекомендовать: нужны данные.',1);return}dirty=true;for(const k of Object.keys(DN))if(rec[k])$('s_'+k).value=String(rec[k].l)});
 $('dsave').addEventListener('click',()=>{const ts=Date.now(),o={id:'d'+ts,ts};for(const k of Object.keys(DN))o[k]=+$('s_'+k).value;dirty=false;put('dampers',o);status('Положение затворов сохранено.');render()});
 for(const id of ['target','minT'])$(id).addEventListener('change',()=>{S.cfg.target=num($('target').value)??60;S.cfg.minT=num($('minT').value)??3;save('cfg');render()});
+$('away').addEventListener('change',()=>{const v=Math.min(16,Math.max(1,Math.round(num($('away').value)||1)));$('away').value=v;S.cfg.away=v;save('cfg');renderAway(S.readings.at(-1)||null)});
+$('awaySet').addEventListener('click',()=>{if(!awayRes){status('Для расчёта нужны показания подвала и прогноз погоды.',1);return}dirty=true;$('s_b1').value=$('s_b2').value=String(awayRes.best.L);$('s_g4').value=$('s_g5').value=String(awayRes.g);$('dtab').scrollIntoView({behavior:'smooth',block:'center'});status('Положения выставлены. Переставьте затворы и нажмите «Я переставил — сохранить положение».')});
 $('wet').addEventListener('click',()=>{S.cfg.wetUntil=Date.now()+12*H;save('cfg');render()});
 $('range').addEventListener('change',drawHist);
 $('exp').addEventListener('click',()=>{
@@ -475,7 +511,7 @@ $('imp').addEventListener('change',async e=>{
 const ro=new ResizeObserver(()=>drawHist());ro.observe($('hist'));
 
 /* ---------- запуск ---------- */
-function fillCfg(){$('city').value=S.cfg.city||'';$('target').value=S.cfg.target;$('minT').value=S.cfg.minT}
+function fillCfg(){$('away').value=S.cfg.away||1;$('city').value=S.cfg.city||'';$('target').value=S.cfg.target;$('minT').value=S.cfg.minT}
 for(const c of ['readings','outdoor','dampers'])S[c]=sortA(load(c)||[]);
 S.cfg={...S.cfg,...(load('cfg')||{})};
 $('mdt').value=lstr(Date.now());
