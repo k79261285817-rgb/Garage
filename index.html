@@ -201,6 +201,7 @@ main{padding-bottom:40px}
   <p>Погода: Open-Meteo, почасовые данные за 7 прошедших дней и прогноз до 16 дней. Показания подвала вводятся вручную. Расчёты идут на телефоне, без ИИ.</p>
   <p>Подвал 3,8 × 6 м, высота 1,5 м, пол песок, смотровая яма. Затворы Ø100: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм. Датчик Xiaomi LYWSD03MMC на высоте 1300 мм.</p>
 </details>
+<p class="mut" style="font-size:13px;margin-top:16px">Версия от 20 декабря 2026 (4)</p>
 </main>
 
 <script>
@@ -537,6 +538,10 @@ fillCfg();render();
 if(S.cfg.lat==null)$('setBox').open=true;
 if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
 try{navigator.storage?.persist?.()}catch(_){}
+/* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
+const VER='2026-12-20d';
+if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
+  if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
 </script>
 </body>
