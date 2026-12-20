@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mut:light-dark(#5a6470,#9fb0ba);--panel:light-dark(#e3ecf0,#17252c);--line:light-dark(#c9d6dc,#2b3d46);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#6fb0cf);--l100:var(--slate);--l50:light-dark(#5f97b1,#4a87a5);--l25:light-dark(#b6d0dc,#33586a);--l5:var(--red)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mut:light-dark(#5a6470,#9fb0ba);--panel:light-dark(#e3ecf0,#17252c);--line:light-dark(#c9d6dc,#2b3d46);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#6fb0cf);--l100:light-dark(#123a6b,#8cc8ff);--l50:light-dark(#3aa6dd,#2f7bb0);--l25:light-dark(#bfe0ef,#2a4655);--l5:var(--red)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
@@ -29,7 +29,7 @@ header{padding:16px 0 18px;border-bottom:1px solid var(--line)}
 .sm{font-size:12px;fill:var(--mut)}
 .pit{fill:var(--panel);stroke:var(--mut);stroke-dasharray:4 3}
 .dp{fill:var(--line);stroke:var(--bg);stroke-width:3}
-.dn{font:600 15px Inter,sans-serif;fill:#fff;text-anchor:middle}.dn.dk{fill:#121212}
+.dn{font:600 15px Inter,sans-serif;fill:#fff;text-anchor:middle}.dn.d50,.dn.d25{fill:#121212}@media(prefers-color-scheme:dark){.dn.d100{fill:#121212}.dn.d50,.dn.d25{fill:#fff}}
 .dl{font:600 19px Inter,sans-serif;fill:var(--ink)}
 .ds{font-size:12px;fill:var(--mut)}
 .gate{stroke:var(--red);stroke-width:6}
@@ -295,7 +295,7 @@ function renderMap(r,c){
   const B={x:20,y:56,w:228,h:360},G={x:332,y:56,w:228,h:360};
   const room=(o,t,s)=>`<rect class="room" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}"/><text class="rt" x="${o.x}" y="${o.y-26}">${t}</text><text class="sm" x="${o.x}" y="${o.y-8}">${s}</text>`;
   const dp=(k,cx,cy,lx,ly,an)=>{const l=r?.[k],cur=c?.[k],ch=l&&cur!=null&&cur!==l;
-    return `<g><title>${DN[k][1]} · ${DN[k][2]}</title><circle class="dp" cx="${cx}" cy="${cy}" r="17" style="${l?'fill:'+COL[l]:''}"/><text class="dn${l==25?' dk':''}" x="${cx}" y="${cy+5}">${DN[k][0]}</text>
+    return `<g><title>${DN[k][1]} · ${DN[k][2]}</title><circle class="dp" cx="${cx}" cy="${cy}" r="17" style="${l?'fill:'+COL[l]:''}"/><text class="dn${l?' d'+l:''}" x="${cx}" y="${cy+5}">${DN[k][0]}</text>
     <text class="dl" x="${lx}" y="${ly}" text-anchor="${an}" ${ch?'style="fill:var(--red)"':''}>${l?l+'%':'—'}</text>
     <text class="ds" x="${lx}" y="${ly+16}" text-anchor="${an}">${cur!=null?'стоит '+cur+'%':DN[k][1].split(' ')[0].toLowerCase()}</text></g>`};
   const flow=(x1,y1,x2,y2,l)=>`<line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ar)" style="opacity:${l?0.25+l/140:0.25}"/>`;
