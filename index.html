@@ -221,7 +221,7 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
   <p class="mut" style="font-size:14px">Подвал 3,8 × 6 м, высота 1,5 м, пол песок под плёнкой. Затворы Ø100: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
 </details>
 
-<footer>Версия от 22 декабря 2026 (3)</footer>
+<footer>Версия от 22 декабря 2026 (4)</footer>
 </div>
 
 <script>
@@ -447,12 +447,13 @@ function renderPlan(){
    F — погода по шагам (прогноз, дальше — средняя многолетняя), Tat — температура помещения на момент. */
 function sim(rm,x,F,Tat){
   const m=S.models?.[rm],k=m?.ok?m.k:(rm==='b'?2:3),s=m?.ok?Math.max(m.s,0):(rm==='b'?0.3:0.2),c=S.cfg,coldW=rm==='b'?(x.t<c.minT+3?2:0.3):0;
+  const cg=rm==='b'?2.5:1; // запас до точки росы: стены подвала холоднее воздуха, в неотапливаемом гараже — почти как воздух
   const res=LV.map(L=>{let ah=AH(x.t,x.rh),over=0,cond=0,cold=0,prev=F[0].ts;const mon={};
     for(const p of F){const dd=Math.max(0,(p.ts-prev)/D),hh=dd*24||1,T=Tat(p);prev=p.ts;
       const kk=k*L/100,e=Math.exp(-kk*dd),ao=AH(p.t,p.rh); // точное решение на шаге
       ah=Math.min(Math.max(ao+(ah-ao)*e+(kk>1e-6?(1-e)/kk:dd)*s,0.5),AH(T,100));
-      const rh=RHat(ah,T);if(rh>c.target)over+=hh;if(DEW(T,rh)>=T-2.5)cond+=hh;if(L>5&&DEW(p.t,p.rh)>=T-1)cond+=hh*L/100;if(p.t<T-5)cold+=hh*L/100*(p.t<-10?2:1);
-      const mk=new Date(p.ts).toISOString().slice(0,7),q=mon[mk]||(mon[mk]={rh:0,t:0,ot:0,orh:0,n:0,h:0,c:0});q.rh+=rh*hh;q.t+=T*hh;q.ot+=p.t*hh;q.orh+=p.rh*hh;q.h+=hh;if(DEW(T,rh)>=T-2.5)q.c+=hh}
+      const rh=RHat(ah,T);if(rh>c.target)over+=hh;if(DEW(T,rh)>=T-cg)cond+=hh;if(L>5&&DEW(p.t,p.rh)>=T-1)cond+=hh*L/100;if(p.t<T-5)cold+=hh*L/100*(p.t<-10?2:1);
+      const mk=new Date(p.ts).toISOString().slice(0,7),q=mon[mk]||(mon[mk]={rh:0,t:0,ot:0,orh:0,n:0,h:0,c:0});q.rh+=rh*hh;q.t+=T*hh;q.ot+=p.t*hh;q.orh+=p.rh*hh;q.h+=hh;if(DEW(T,rh)>=T-cg)q.c+=hh}
     return{L,rh:RHat(ah,Tat(F.at(-1))),over,cond,cold,mon,score:over+cond*5+cold*coldW}});
   return{res,best:res.slice().sort((a,b)=>a.score-b.score||Math.abs(a.L-25)-Math.abs(b.L-25))[0],guess:!m?.ok};
 }
@@ -499,7 +500,9 @@ function renderAway(){
   if(!a){o.innerHTML='<p class="mut">Для расчёта нужен прогноз погоды.</p>';return}
   const dn=d=>d%10===1&&d%100!==11?'день':[2,3,4].includes(d%10)&&![12,13,14].includes(d%100)?'дня':'дней';
   const gl=a.g?a.g.best.L:a.gl;
-  const line=(n,x)=>x?`${n} к концу срока — около ${fmt(x.best.rh,0)}%${x.best.cond>0?`, риск конденсата примерно ${fmt(x.best.cond/24,x.best.cond<48?1:0)} сут за весь срок`:', конденсата не ожидается'}.`:'';
+  const line=(n,x)=>{if(!x)return'';const ms=Object.entries(x.best.mon);let sum=0,h=0,worst=null;
+    for(const [k,q] of ms){sum+=q.rh;h+=q.h;if(!worst||q.rh/q.h>worst[1])worst=[k,q.rh/q.h]}
+    return `${n} в среднем за срок — около ${fmt(sum/h,0)}%${ms.length>1?`, выше всего в ${mn(worst[0]).replace(/ь$/,'е').replace(/й$/,'е').replace(/т$/,'те')} — около ${fmt(worst[1],0)}%`:''}. ${x.best.cond>=1?`Риск конденсата — примерно ${fmt(x.best.cond/24,x.best.cond<48?1:0)} сут за весь срок.`:'Конденсата не ожидается.'}`};
   const mn=k=>new Date(k+'-15').toLocaleDateString('ru-RU',{month:'long'});
   const months=x=>{const ks=Object.keys(x.best.mon);if(ks.length<2)return'';
     return `<div class="scroll"><table style="margin-top:6px;font-size:14px"><thead><tr><th>Месяц</th><th>Улица</th><th>Внутри</th><th>Риск росы</th></tr></thead><tbody>${ks.map(k=>{const q=x.best.mon[k];return `<tr><td>${mn(k)}</td><td>${fmt(q.ot/q.h)}°, ${fmt(q.orh/q.h,0)}%</td><td>${fmt(q.t/q.h)}°, ${fmt(q.rh/q.h,0)}%</td><td>${q.c<1?'нет':fmt(q.c/24,q.c<48?1:0)+' сут'}</td></tr>`}).join('')}</tbody></table></div>`};
@@ -664,7 +667,7 @@ if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
 setInterval(()=>{if(!document.hidden)render()},5*60e3);
 try{navigator.storage?.persist?.()}catch(_){}
 /* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
-const VER='2026-12-22c';
+const VER='2026-12-22d';
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
