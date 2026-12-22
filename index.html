@@ -2,207 +2,225 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Подвал">
-<meta name="theme-color" content="#2e6f8e">
+<meta name="theme-color" content="#eef3f6">
 <title>Сухой подвал</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mut:light-dark(#5a6470,#9fb0ba);--panel:light-dark(#e3ecf0,#17252c);--line:light-dark(#c9d6dc,#2b3d46);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#6fb0cf);--l100:light-dark(#123a6b,#8cc8ff);--l50:light-dark(#3aa6dd,#2f7bb0);--l25:light-dark(#bfe0ef,#2a4655);--l5:var(--red)}
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef3f6,#0c1216);--card:light-dark(#fff,#161f25);--ink:light-dark(#14202a,#e8eef2);--mut:light-dark(#62707c,#93a4b0);--line:light-dark(#d5dee4,#2a3842);
+  --acc:light-dark(#1f6f99,#6cb8e0);--wet:light-dark(#d92d20,#ff6b5e);--damp:light-dark(#c77700,#f2b13e);--okc:light-dark(#1f6f99,#6cb8e0);--dry:light-dark(#178a5b,#43c98c);--gar:light-dark(#c2410c,#fb923c);
+  --l100:light-dark(#123a6b,#8cc8ff);--l50:light-dark(#3aa6dd,#2f7bb0);--l25:light-dark(#bfe0ef,#2a4655);--l5:var(--wet);
+  --sky1:light-dark(#cfe6f7,#0f2234);--sky2:light-dark(#f2f8fc,#152a3c);--earth:light-dark(#d9c7a7,#3b3127);--earthd:light-dark(#c4ae88,#4b3f31);--slab:light-dark(#9aa5ad,#56636c);--grass:light-dark(#7fb069,#3f6b33)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:clamp(26px,5vw,36px)}h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{padding:16px 0 18px;border-bottom:1px solid var(--line)}
-.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;margin-bottom:14px}
-.lead{font-size:18px;max-width:70ch;margin:12px 0 0}
-.lead b{color:var(--slate)}.lead .warn{color:var(--red)}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-#map{width:100%;height:auto;display:block;background:var(--panel)}
-.room{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.rt{font:600 20px "Source Serif 4",Georgia,serif;fill:var(--ink)}
-.sm{font-size:12px;fill:var(--mut)}
-.pit{fill:var(--panel);stroke:var(--mut);stroke-dasharray:4 3}
-.dp{fill:var(--line);stroke:var(--bg);stroke-width:3}
-.dn{font:600 15px Inter,sans-serif;fill:#fff;text-anchor:middle}.dn.d50,.dn.d25{fill:#121212}@media(prefers-color-scheme:dark){.dn.d100{fill:#121212}.dn.d50,.dn.d25{fill:#fff}}
-.dl{font:600 19px Inter,sans-serif;fill:var(--ink)}
-.ds{font-size:12px;fill:var(--mut)}
-.gate{stroke:var(--red);stroke-width:6}
-.flow{stroke:var(--slate);stroke-width:2;stroke-dasharray:7 6;fill:none}
-table{border-collapse:collapse;width:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
+header{padding:18px 0 10px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(20,40,60,.05)}
+.verdict{display:flex;gap:12px;align-items:center;font-size:17px;font-weight:600;padding:14px 16px}
+.verdict .dot{flex:0 0 14px;height:14px;border-radius:50%;background:var(--mut)}
+.verdict.ok .dot{background:var(--dry)}.verdict.go .dot{background:var(--wet);animation:pulse 1.6s ease-in-out infinite}.verdict.wait .dot{background:var(--damp)}
+.verdict small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+#scene{display:block;width:100%;height:auto;border-radius:20px;overflow:hidden}
+.scene-card{padding:0;overflow:hidden}
+.rn{font:700 14px system-ui,sans-serif;fill:var(--ink)}
+.pill{font:700 12px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.rh{font:800 34px -apple-system,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;letter-spacing:-.03em}
+.rt{font:500 12px system-ui,sans-serif;fill:var(--mut);text-anchor:middle}
+.wall{fill:none;stroke:var(--ink);stroke-width:3}
+.dc{fill:var(--card);stroke:var(--ink);stroke-width:2}.dc.ch{stroke:var(--wet);stroke-width:3}
+.dpl{font:800 15px system-ui,sans-serif;fill:var(--ink)}.dps{font:500 11px system-ui,sans-serif;fill:var(--mut)}.dps.red,.dpl.red{fill:var(--wet)}
+.pipe{fill:none;stroke:var(--slab);stroke-width:7;stroke-linecap:round}
+.flow{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:6 9;stroke-linecap:round;animation:fl 5s linear infinite}
+.wx1{font:600 12px system-ui,sans-serif;fill:var(--mut)}.wx2{font:800 18px system-ui,sans-serif;fill:var(--ink)}
+@keyframes fl{to{stroke-dashoffset:-30}}
+@keyframes pulse{50%{opacity:.35}}
+.pulse .dc{animation:pulse 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.flow,.pulse .dc,.verdict .dot{animation:none!important}}
+.acts{display:grid;gap:10px}
+.act{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:18px;padding:14px;border-left:6px solid var(--dry)}
+.act.go{border-left-color:var(--wet)}.act.na{border-left-color:var(--line)}.act.new{border-left-color:var(--damp)}
+.act svg{flex:0 0 56px}
+.an{font-size:14px;color:var(--mut);font-weight:600}
+.av{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:2px 0}
+.av span{font-weight:600;font-size:17px;color:var(--mut)}
+.aw{font-size:14px;color:var(--mut)}
+.as{font-size:14px;font-weight:700;margin-top:6px}.as.go{color:var(--wet)}.as.ok{color:var(--dry)}.as.new{color:var(--damp)}
+button,.btn{font:600 16px system-ui,sans-serif;min-height:48px;padding:12px 18px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.primary{background:var(--acc);color:#fff}
+button.wide{width:100%}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%;border-radius:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{min-height:42px;background:transparent;color:var(--mut);border-radius:11px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+.status{min-height:22px;font-size:14px;color:var(--acc);margin:8px 2px 0}.status.err{color:var(--wet)}
+.mut{color:var(--mut)}
+.last{font-size:14px;color:var(--mut);margin:10px 2px 0}
+details.more{background:var(--card);border-radius:18px;margin:10px 0;padding:0 16px}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:58px;font-weight:700;font-size:17px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary .ic{flex:0 0 34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
+details.more>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(-135deg)}
+details.more[open]{padding-bottom:16px}
+details.more p{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font-size:13px;color:var(--mut);font-weight:500}
-tbody th{font-weight:600}th small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+thead th{font-size:13px;color:var(--mut);font-weight:600}
 td{font-variant-numeric:tabular-nums}
-.mut{color:var(--mut);fill:var(--mut)}
-.delta{margin:12px 0;padding:12px 14px;background:var(--panel);font-size:15px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
-button,.btn{font:500 16px Inter,sans-serif;min-height:44px;padding:10px 16px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;border-radius:0;text-decoration:none}
-.primary{background:var(--slate);border-color:var(--slate);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input,select{font:16px Inter,sans-serif;padding:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%;border-radius:0}
-label{display:block;font-size:14px;color:var(--mut)}
-.status{min-height:24px;font-size:15px;color:var(--slate);margin:6px 0}.status.err{color:var(--red)}
-section.band{padding:28px 0;border-bottom:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;align-items:end}
-.entry{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
-.entry h3{font-size:16px;margin:0 0 8px}
 .scroll{overflow-x:auto}
 .plan{display:flex;gap:3px;padding-bottom:6px}
-.col{flex:0 0 26px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
-.bx{height:54px;background:var(--panel);display:flex;align-items:flex-end}
+.col{flex:0 0 24px;display:flex;flex-direction:column;gap:3px}
+.bx{height:46px;background:var(--bg);display:flex;align-items:flex-end;border-radius:5px;overflow:hidden}
 .bx i{display:block;width:100%}
-.col span{font-size:12px;color:var(--mut);height:16px;white-space:nowrap}
-.col.day{border-left:2px solid var(--ink);padding-left:2px;flex-basis:30px}
-.rowlbl{display:flex;flex-direction:column;gap:3px;flex:0 0 66px;font-size:13px;color:var(--mut)}
-.rowlbl div{height:54px;display:flex;align-items:center}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}
-.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
-#hist{width:100%;display:block}
-#hist text{font-size:12px;fill:var(--mut)}
-.gl{stroke:var(--line)}
-.ln{fill:none;stroke-width:2}
-.big{font:600 34px "Source Serif 4",Georgia,serif;line-height:1.1}
-.fact{padding:14px;background:var(--panel)}
-.fact p{margin:6px 0 0;font-size:15px}
-.bars div{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
-.bars b{display:block;height:14px}
-.dampers td select{min-width:90px}
-.chg{color:var(--red);font-weight:600}
-.now{padding:18px 0 4px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.tile{background:var(--panel);padding:16px;border-top:5px solid var(--slate)}
-.tile.risk{border-top-color:var(--red)}
-.tl{font:600 22px "Source Serif 4",Georgia,serif}
-.ts{font-size:14px;color:var(--mut)}
-.tv{font:600 64px/1 "Source Serif 4",Georgia,serif;margin:10px 0 8px;font-variant-numeric:tabular-nums}
-.lv{height:10px;background:var(--bg);margin-bottom:10px}.lv i{display:block;height:100%}
-.tile p{margin:6px 0 0;font-size:15px}
-.okk{color:var(--slate);font-weight:600}
-.entry h2{font-size:22px;margin-bottom:10px}
-section.entry{padding:18px 0 22px;border-bottom:1px solid var(--line);margin:0}
-details.more{border-bottom:1px solid var(--line)}
-details.more>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px;font:600 20px "Source Serif 4",Georgia,serif}
-details.more>summary::-webkit-details-marker{display:none}
-details.more>summary::after{content:'+';font:400 28px Inter,sans-serif;color:var(--mut)}
-details.more[open]>summary::after{content:'−'}
-details.more[open]{padding-bottom:20px}
-details.more p{max-width:80ch}
-main{padding-bottom:40px}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.col span{font-size:11px;color:var(--mut);height:15px;white-space:nowrap}
+.col.day{border-left:2px solid var(--ink);padding-left:2px;flex-basis:28px}
+.rowlbl{display:flex;flex-direction:column;gap:3px;flex:0 0 60px;font-size:12px;color:var(--mut)}
+.rowlbl div{height:46px;display:flex;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+#hist{width:100%;display:block}#hist text{font-size:11px;fill:var(--mut)}
+.gl{stroke:var(--line)}.ln{fill:none;stroke-width:2}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.fact{padding:14px;background:var(--bg);border-radius:14px}
+.fact .big{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
+.fact p{margin:6px 0 0;font-size:14px}
+.prog{height:8px;background:var(--card);border-radius:4px;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc)}
+.bars div{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.bars b{display:block;height:12px;border-radius:3px}
+.chg{color:var(--wet);font-weight:700}
+.dampers select{min-width:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
+@media(max-width:520px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l)': ';color:var(--mut)}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Сухой подвал</h1>
-  <p class="lead" id="verdict">Укажите место в настройках и внесите показания датчика: приложение подскажет, на сколько открыть каждый затвор.</p>
-</div></header>
+<div class="wrap">
+<header>
+  <div><h1>Сухой подвал</h1><div class="sub" id="sub">гараж и подвал</div></div>
+</header>
 
-<main class="wrap">
-<section class="now">
-  <div class="tiles" id="tiles"></div>
-  <div class="actions"><button class="primary" id="done">Выставил так — сохранить</button></div>
-  <p class="status" id="status" role="status"></p>
-</section>
+<div class="card verdict" id="verdict"><span class="dot"></span><div id="vtext">Загрузка…</div></div>
 
-<section class="entry" id="entry">
-  <h2>Показания подвала</h2>
+<div class="card scene-card"><svg id="scene" viewBox="0 0 360 336" role="img" aria-label="Разрез: гараж над подвалом, затворы и влажность"></svg></div>
+
+<h2 style="margin-top:18px">Что сделать с затворами</h2>
+<div class="acts" id="acts"></div>
+<div class="row"><button class="primary wide" id="done">Выставил так — сохранить</button></div>
+<p class="status" id="status" role="status"></p>
+
+<div class="card" id="entry">
+  <h2>Внести показания датчика</h2>
+  <div class="seg" role="tablist" aria-label="Где датчик">
+    <button role="tab" data-r="b" class="on" aria-selected="true">Подвал</button>
+    <button role="tab" data-r="g" aria-selected="false">Гараж</button>
+  </div>
   <div class="form">
     <div><label for="mt">Температура, °C</label><input id="mt" inputmode="decimal" placeholder="4,5"></div>
     <div><label for="mrh">Влажность, %</label><input id="mrh" inputmode="decimal" placeholder="78"></div>
-    <div><label for="mdt">Время</label><input id="mdt" type="datetime-local"></div>
-    <button id="msave" class="primary">Сохранить</button>
+    <div class="full"><label for="mdt">Время замера</label><input id="mdt" type="datetime-local"></div>
+    <button id="msave" class="primary full">Сохранить показания подвала</button>
   </div>
-</section>
+  <p class="last" id="mlast"></p>
+</div>
 
-<details class="more" id="dBox">
-  <summary>Затворы стоят иначе</summary>
-  <p class="mut" style="margin-top:0">Если выставили не как рекомендовано, отметьте, как они стоят на самом деле: от этого зависят выводы.</p>
-  <table class="dampers stack">
-    <thead><tr><th>Затвор</th><th>Где</th><th>Сейчас стоит</th><th>Рекомендация</th></tr></thead>
-    <tbody id="dtab"></tbody>
-  </table>
-  <div class="actions"><button id="asRec">Выставить как рекомендовано</button><button class="primary" id="dsave">Сохранить положение</button></div>
-</details>
-
-<details class="more" id="awayBox">
-  <summary>Уезжаю на несколько дней</summary>
-  <div class="form">
-    <div><label for="away">Не буду заходить, дней</label><input id="away" type="number" min="1" max="16" inputmode="numeric"></div>
-    <button id="awaySet">Выставить положения на этот срок</button>
-  </div>
-  <div id="awayOut"></div>
-</details>
-
-<details class="more">
-  <summary>План на 3 дня</summary>
+<details class="more" id="planBox">
+  <summary><span class="ic">📅</span>План на 3 дня</summary>
+  <p class="mut" style="font-size:14px;margin-top:0">Первый столбец — сейчас, он совпадает с советом выше. Дальше — как менять затворы через каждые 3 часа по прогнозу погоды: ночью мороз и влажность другие, поэтому и совет другой.</p>
   <div class="scroll"><div class="plan" id="plan"></div></div>
   <div class="legend"><span><i style="background:var(--l100)"></i>100%</span><span><i style="background:var(--l50)"></i>50%</span><span><i style="background:var(--l25)"></i>25%</span><span><i style="background:var(--l5)"></i>5% — прикрыть</span></div>
 </details>
 
+<details class="more" id="awayBox">
+  <summary><span class="ic">🧳</span>Уезжаю на несколько дней</summary>
+  <div class="form">
+    <div><label for="away">Не буду заходить, дней</label><input id="away" type="number" min="1" max="16" inputmode="numeric"></div>
+    <div style="align-self:end"><button id="awaySet" class="wide">Выставить на этот срок</button></div>
+  </div>
+  <div id="awayOut"></div>
+</details>
+
 <details class="more" id="histBox">
-  <summary>История</summary>
-  <div style="width:160px;margin-bottom:8px"><label for="range">Период</label><select id="range"><option value="2">2 дня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></div>
+  <summary><span class="ic">📈</span>История</summary>
+  <div style="max-width:170px;margin-bottom:8px"><label for="range">Период</label><select id="range"><option value="2">2 дня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></div>
   <svg id="hist" height="60"></svg>
 </details>
 
 <details class="more">
-  <summary>Выводы по истории</summary>
-  <div class="grid" id="facts"></div>
+  <summary><span class="ic">💡</span>Выводы по истории</summary>
+  <div class="facts" id="facts"></div>
 </details>
 
 <details class="more">
-  <summary>Схема и подробные цифры</summary>
-  <svg id="map" viewBox="0 0 580 440" role="img" aria-label="План подвала и гаража с затворами"></svg>
-  <table style="margin-top:12px">
-    <thead><tr><th></th><th>Темп.</th><th>Влажн.</th><th>Т росы</th><th>г/м³</th></tr></thead>
+  <summary><span class="ic">🔢</span>Подробные цифры</summary>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Темп.</th><th>Влажн.</th><th>Т росы</th><th>Воды, г/м³</th></tr></thead>
     <tbody id="nums"></tbody>
+  </table></div>
+  <p class="mut" id="delta"></p>
+  <button id="wx">Обновить погоду</button>
+</details>
+
+<details class="more" id="dBox">
+  <summary><span class="ic">🎚️</span>Затворы стоят иначе</summary>
+  <p class="mut">Если выставили не как советует приложение, отметьте, как затворы стоят на самом деле: от этого зависят выводы.</p>
+  <table class="dampers stack">
+    <thead><tr><th>Затвор</th><th>Стоит сейчас</th><th>Совет</th></tr></thead>
+    <tbody id="dtab"></tbody>
   </table>
-  <div class="delta" id="delta">Абсолютная влажность (г/м³) показывает, сколько воды в воздухе. Если на улице её меньше, чем в подвале, проветривание сушит.</div>
-  <div class="actions"><button id="wx">Обновить погоду</button></div>
+  <div class="row"><button id="asRec">Как советует</button><button class="primary" id="dsave">Сохранить положение</button></div>
 </details>
 
 <details class="more">
-  <summary>Журнал затворов</summary>
-  <table class="stack"><thead><tr><th>Когда</th><th>1 приток подвала</th><th>2 вытяжка подвала</th><th>4 приток гаража</th><th>5 вытяжка гаража</th></tr></thead><tbody id="log"></tbody></table>
+  <summary><span class="ic">📒</span>Журнал затворов</summary>
+  <div class="scroll"><table><thead><tr><th>Когда</th><th>1</th><th>2</th><th>4</th><th>5</th></tr></thead><tbody id="log"></tbody></table></div>
+  <p class="mut" style="font-size:13px">1 — приток подвала, 2 — вытяжка подвала, 4 — приток гаража, 5 — вытяжка гаража.</p>
 </details>
 
 <details class="more" id="setBox">
-  <summary>Настройки</summary>
+  <summary><span class="ic">⚙️</span>Настройки</summary>
   <div class="form">
-    <div style="grid-column:span 2"><label for="city">Город или посёлок</label><input id="city" placeholder="например, Подольск"></div>
+    <div class="full"><label for="city">Город или посёлок</label><input id="city" placeholder="например, Подольск"></div>
     <button id="find">Найти</button>
-    <button id="geo">По геолокации телефона</button>
+    <button id="geo">По геолокации</button>
   </div>
   <p class="mut" id="place"></p>
-  <div class="form" style="margin-top:10px">
-    <div><label for="target">Влажность подвала не выше, %</label><input id="target" type="number" min="40" max="90"></div>
+  <div class="form">
+    <div><label for="target">Влажность не выше, %</label><input id="target" type="number" min="40" max="90"></div>
     <div><label for="minT">Подвал не холоднее, °C</label><input id="minT" type="number" min="-5" max="10"></div>
-    <div><label for="since">Выводы считать с даты</label><input id="since" type="date"></div>
+    <div class="full"><label for="since">Выводы по подвалу считать с даты</label><input id="since" type="date"></div>
   </div>
-  <p class="mut" style="margin:6px 0 0">20 декабря 2026 пол застелен плёнкой, поэтому выводы считаются с этого дня. После новых изменений в подвале (утепление, вентилятор) поставьте здесь дату изменения.</p>
-  <div class="actions"><button id="wet">Машина заехала мокрой</button></div>
-  <p class="mut" id="wetNote"></p>
-  <h3 style="margin:22px 0 4px">Резервная копия</h3>
-  <p class="mut" style="margin:0">История хранится только в этом телефоне. Время от времени сохраняйте копию в «Файлы».</p>
-  <div class="actions"><button id="exp">Сохранить копию</button><label class="btn" for="imp">Загрузить копию</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
+  <p class="mut" style="font-size:14px">20 декабря 2026 пол подвала застелен плёнкой, поэтому выводы по подвалу считаются с этого дня. После новых изменений (утепление, вентилятор) поставьте дату изменения.</p>
+  <div class="row"><button id="wet">🚗 Машина заехала мокрой</button></div>
+  <p class="mut" id="wetNote" style="font-size:14px"></p>
+  <h2 style="margin-top:18px">Резервная копия</h2>
+  <p class="mut" style="font-size:14px">История хранится только в этом телефоне. Время от времени сохраняйте копию в «Файлы».</p>
+  <div class="row"><button id="exp">Сохранить копию</button><label class="btn" for="imp">Загрузить копию</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
 </details>
 
 <details class="more">
-  <summary>Как это считается</summary>
-  <p>Приложение находит абсолютную влажность и точку росы в подвале и на улице. Если уличный воздух суше и не выпадет росой на холодных стенах подвала, затворы открываются, иначе их прикрывают до 5%. Полностью их не закрывают никогда. Чем больше в истории записей с известным положением затворов, тем точнее приложение оценивает, сколько влаги отдаёт песчаный пол и насколько сушит каждое положение. В гараже датчика нет, поэтому советы для гаража строятся только по погоде. Подвал и гараж считаются отдельно.</p>
-  <p>Погода: Open-Meteo, почасовые данные за 7 прошедших дней и прогноз до 16 дней. Показания подвала вводятся вручную. Расчёты идут на телефоне, без ИИ.</p>
-  <p>Подвал 3,8 × 6 м, высота 1,5 м, пол песок, смотровая яма. Затворы Ø100: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм. Датчик Xiaomi LYWSD03MMC на высоте 1300 мм.</p>
+  <summary><span class="ic">❔</span>Как это считается</summary>
+  <p>Приложение сравнивает, сколько воды в воздухе внутри и на улице (абсолютная влажность, г/м³), и точку росы. Если уличный воздух суше и не выпадет росой на холодных стенах, затворы открываются. Иначе их прикрывают до 5%. Полностью их не закрывают никогда.</p>
+  <p>Подвал и гараж изолированы друг от друга и считаются отдельно, каждый по своему датчику. Если показаний гаража нет или им больше суток, совет для гаража строится только по погоде.</p>
+  <p>Чем больше замеров с известным положением затворов, тем точнее приложение узнаёт, сколько влаги даёт пол и стены и насколько сушит каждое положение.</p>
+  <p>Погода: Open-Meteo, почасовые данные за 7 прошедших дней и прогноз до 16 дней. Показания вводятся вручную. Всё считается на телефоне, без ИИ.</p>
+  <p class="mut" style="font-size:14px">Подвал 3,8 × 6 м, высота 1,5 м, пол песок под плёнкой. Затворы Ø100: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
 </details>
-<p class="mut" style="font-size:13px;margin-top:16px">Версия от 20 декабря 2026 (4)</p>
-</main>
+
+<footer>Версия от 22 декабря 2026</footer>
+</div>
 
 <script>
 {
@@ -213,6 +231,7 @@ const H=3600e3,D=24*H;
 const fmt=(x,d=1)=>x==null||!isFinite(x)?'—':Number(x).toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d});
 const psat=T=>6.112*Math.exp(17.67*T/(T+243.5));
 const AH=(T,RH)=>psat(T)*RH*2.1674/(273.15+T);
+const RHat=(ah,T)=>ah*(273.15+T)/(psat(T)*2.1674);
 const DEW=(T,RH)=>{const g=Math.log(Math.max(RH,1)/100)+17.67*T/(243.5+T);return 243.5*g/(17.67-g)};
 const pad=n=>String(n).padStart(2,'0');
 const lstr=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -222,11 +241,14 @@ const when=ms=>new Date(ms).toLocaleString('ru-RU',{day:'numeric',month:'short',
 const ago=ms=>{const m=(Date.now()-ms)/6e4;return m<60?Math.max(0,Math.round(m))+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
 const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
 const okT=t=>t!=null&&t>-60&&t<60,okR=r=>r!=null&&r>0&&r<=100;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 
 /* ---------- хранение в телефоне ---------- */
-const S={readings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:65,minT:3,wetUntil:0,wxAt:0,away:1,since:'2026-12-20'}}; // since: 20.12.2026 пол застелен плёнкой — модель учится только на данных после этой даты
+const S={readings:[],greadings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:65,minT:3,wetUntil:0,wxAt:0,away:1,since:'2026-12-20'}}; // since: 20.12.2026 пол застелен плёнкой
+const R={b:{name:'Подвал',key:'readings',k1:'b1',k2:'b2',vol:34,word:'подвала'},g:{name:'Гараж',key:'greadings',k1:'g4',k2:'g5',vol:57,word:'гаража'}};
+const DN={b1:['1','Приток подвала'],b2:['2','Вытяжка подвала'],g4:['4','Приток гаража'],g5:['5','Вытяжка гаража']};
 const sinceTs=()=>{const t=parse((S.cfg.since||'')+'T00:00');return isFinite(t)?t:0};
-let rec=null;
+let rec=null,awayRes=null,dirty=false,room='b';
 const status=(t,err)=>{const e=$('status');e.textContent=t||'';e.className='status'+(err?' err':'')};
 const load=k=>{try{return JSON.parse(localStorage.getItem('vent:'+k)||'null')}catch(e){return null}};
 const save=k=>{try{localStorage.setItem('vent:'+k,JSON.stringify(S[k]))}catch(e){status('Не удалось сохранить в памяти телефона: '+e.message,1)}};
@@ -243,43 +265,48 @@ function outAt(ms){
   return n&&Math.abs(n.ts-ms)<=3*H?n:null;
 }
 function dampAt(ms){let r=null;for(const d of S.dampers){if(d.ts<=ms)r=d;else break}return r}
-function segments(){
-  const t0=sinceTs(),r=S.readings.filter(x=>x.ts>=t0),out=[];let i=0;
+/* пары замеров 3–36 ч при неизменных затворах → (проветривание, изменение воды в воздухе) */
+function segments(rm){
+  const t0=rm==='b'?sinceTs():0,r=S[R[rm].key].filter(x=>x.ts>=t0),out=[];let i=0;
   while(i<r.length-1){
     const a=r[i];let j=i+1;while(j<r.length&&r[j].ts<a.ts+3*H)j++;
     if(j>=r.length)break;const b=r[j];
-    if(b.ts-a.ts<=36*H){const m=(a.ts+b.ts)/2,o=outAt(m),dp=dampAt(a.ts);
-      if(o&&dp&&dampAt(b.ts)===dp){const ahA=AH(a.t,a.rh),ahB=AH(b.t,b.rh),op=Math.min(dp.b1,dp.b2);
+    if(b.ts-a.ts<=36*H){const o=outAt((a.ts+b.ts)/2),dp=dampAt(a.ts);
+      if(o&&dp&&dampAt(b.ts)===dp&&dp[R[rm].k1]!=null){const ahA=AH(a.t,a.rh),ahB=AH(b.t,b.rh),op=Math.min(dp[R[rm].k1],dp[R[rm].k2]);
         out.push({op,x:op/100*(AH(o.t,o.rh)-(ahA+ahB)/2),y:(ahB-ahA)/((b.ts-a.ts)/D),dew:DEW(o.t,o.rh)>=(a.t+b.t)/2-1})}}
     i=j;
   }
   return out;
 }
-function fit(){
-  const p=segments(),n=p.length;if(n<10)return{n,p};
+function fit(rm){
+  const p=segments(rm),n=p.length;if(n<10)return{n,p};
   const mx=p.reduce((s,v)=>s+v.x,0)/n,my=p.reduce((s,v)=>s+v.y,0)/n;
   let sxx=0,sxy=0;for(const v of p){sxx+=(v.x-mx)**2;sxy+=(v.x-mx)*(v.y-my)}
   if(sxx<1e-4)return{n,p};
   const k=sxy/sxx,s=my-k*mx;return{n,p,k,s,ok:k>0.05};
 }
-function decide(b,o){
-  const c=S.cfg,ahB=AH(b.t,b.rh),ahO=AH(o.t,o.rh),d=ahB-ahO,dewO=DEW(o.t,o.rh);
+/* совет по показаниям датчика помещения */
+function decide(rm,b,o){
+  const c=S.cfg,ahB=AH(b.t,b.rh),ahO=AH(o.t,o.rh),d=ahB-ahO,dewO=DEW(o.t,o.rh),w=rm==='b'?'подвала':'гаража',bs=rm==='b';
   const up=l=>LV[Math.min(3,LV.indexOf(l)+1)];
-  if(b.t<c.minT&&o.t<b.t)return{l:5,risk:1,why:`подвал остыл до ${fmt(b.t)}°, а на улице холоднее, поэтому сохраняем тепло`};
-  if(dewO>=b.t-1)return{l:5,risk:1,why:`точка росы уличного воздуха ${fmt(dewO)}° почти равна температуре подвала (${fmt(b.t)}°): такой воздух оставит конденсат на стенах`};
-  if(d<=0.3)return{l:5,why:`уличный воздух не суше подвального (${fmt(ahO)} против ${fmt(ahB)} г/м³)`};
+  if(bs&&b.t<c.minT&&o.t<b.t)return{l:5,risk:1,why:`подвал остыл до ${fmt(b.t)}°, а на улице холоднее, поэтому сохраняем тепло`};
+  if(dewO>=b.t-1)return{l:5,risk:1,why:`точка росы уличного воздуха ${fmt(dewO)}° почти равна температуре ${w} (${fmt(b.t)}°): такой воздух оставит конденсат на стенах`};
+  if(d<=0.3){if(!bs&&c.wetUntil>Date.now())return{l:50,why:'машина заехала мокрой: на улице воздух не суше, но влагу от машины нужно выводить'};
+    return{l:5,why:`уличный воздух не суше, чем в ${bs?'подвале':'гараже'} (${fmt(ahO)} против ${fmt(ahB)} г/м³)`}}
   let l=d>=3?100:d>=1.5?50:d>=0.5?25:5,why=`на улице воздух суше на ${fmt(d)} г/м³`;
-  const m=S.model;
-  if(m?.ok&&m.s>0&&b.rh>c.target-5){const need=LV.find(v=>v>=m.s/(m.k*d)*100)||100;if(need>l){l=need;why+='; по истории это минимум, чтобы перекрыть испарение с пола'}}
+  const m=S.models?.[rm];
+  if(m?.ok&&m.s>0&&b.rh>c.target-5){const need=LV.find(v=>v>=m.s/(m.k*d)*100)||100;if(need>l){l=need;why+='; по истории это минимум, чтобы перекрыть приток влаги'}}
   if(b.rh>c.target+10&&l<100){l=up(l);why+='; влажность выше цели, поэтому открываем сильнее'}
-  else if(b.rh<c.target-5&&l>25){l=25;why+='; подвал уже сухой, хватит поддерживающего режима'}
-  if(o.t<-20){l=5;why+='; сильный мороз, поэтому проток минимальный'}
-  else if(o.t<-10&&l>25){l=25;why+='; мороз, поэтому ограничиваем проток'}
-  if(b.t<c.minT+1&&o.t<b.t&&l>25){l=25;why+='; подвал близок к минимальной температуре'}
+  else if(b.rh<c.target-5&&l>25){l=25;why+=`; в ${bs?'подвале':'гараже'} уже сухо, хватит поддерживающего режима`}
+  if(!bs&&c.wetUntil>Date.now()&&l<100){l=up(l);why+='; машина заехала мокрой'}
+  if(o.t<(bs?-20:-25)){l=5;why+='; сильный мороз, поэтому проток минимальный'}
+  else if(o.t<(bs?-10:-15)&&l>25){l=25;why+='; мороз, поэтому ограничиваем проток'}
+  if(bs&&b.t<c.minT+1&&o.t<b.t&&l>25){l=25;why+='; подвал близок к минимальной температуре'}
   return{l,why};
 }
+/* гараж без датчика — только по погоде */
 function garageT(ts){const a=S.outdoor.filter(p=>p.ts<=ts&&p.ts>ts-48*H);return a.length?a.reduce((s,p)=>s+p.t,0)/a.length:null}
-function garage(o,ts){
+function garageWx(o,ts){
   const gT=garageT(ts),dewO=DEW(o.t,o.rh);let l,why;
   if(o.rh>=92){l=25;why='на улице сыро или туман, держим небольшой проток'}
   else if(o.rh<=70){l=100;why='на улице сухой воздух, хорошо проветрить'}
@@ -287,176 +314,199 @@ function garage(o,ts){
   if(gT!=null&&dewO>=gT&&o.t>gT+2&&o.t>-2){l=25;why=`оттепель: тёплый влажный воздух (точка росы ${fmt(dewO)}°) осядет на остывших стенах и машине`}
   else if(S.cfg.wetUntil>ts&&o.rh<92){l=100;why='машина заехала мокрой, выводим влагу'}
   if(o.t<-25){l=5;why+='; сильный мороз'}else if(o.t<-15&&l>25){l=25;why+='; мороз, прикрываем'}
-  return{l,why};
+  return{l,why,wx:1};
 }
+const lastB=()=>S.readings.at(-1)||null,lastG=()=>S.greadings.at(-1)||null;
+const freshG=()=>{const g=lastG();return g&&Date.now()-g.ts<=24*H?g:null};
+/* оценка гаража на другой момент: вода в воздухе та же, температура идёт за улицей */
+function gEst(g,ts){const a=garageT(g.ts),b=garageT(ts),t=g.t+(a!=null&&b!=null?(b-a)*0.7:0);return{t,rh:Math.min(100,RHat(AH(g.t,g.rh),t)),ts}}
+function recAt(ts,o){
+  const r={},b=lastB(),g=freshG();
+  if(b){const x=decide('b',b,o);r.b1=r.b2=x}
+  const y=g?decide('g',gEst(g,ts),o):garageWx(o,ts);r.g4=r.g5=y;
+  return r;
+}
+const st=x=>{if(!x)return{t:'нет данных',c:'var(--mut)'};const T=S.cfg.target;
+  return x.rh<=T-5?{t:'Сухо',c:'var(--dry)'}:x.rh<=T?{t:'Норма',c:'var(--okc)'}:x.rh<=T+10?{t:'Влажно',c:'var(--damp)'}:{t:'Сыро',c:'var(--wet)'}};
 
-/* ---------- отрисовка ---------- */
-const DN={b1:['1','Приток подвала','Ø100, 200 мм от пола'],b2:['2','Вытяжка подвала','Ø100, 1450 мм от пола'],g4:['4','Приток гаража','Ø100, у ворот'],g5:['5','Вытяжка гаража','Ø100, дальний угол']};
-function renderMap(r,c){
-  const B={x:20,y:56,w:228,h:360},G={x:332,y:56,w:228,h:360};
-  const room=(o,t,s)=>`<rect class="room" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}"/><text class="rt" x="${o.x}" y="${o.y-26}">${t}</text><text class="sm" x="${o.x}" y="${o.y-8}">${s}</text>`;
-  const dp=(k,cx,cy,lx,ly,an)=>{const l=r?.[k],cur=c?.[k],ch=l&&cur!=null&&cur!==l;
-    return `<g><title>${DN[k][1]} · ${DN[k][2]}</title><circle class="dp" cx="${cx}" cy="${cy}" r="17" style="${l?'fill:'+COL[l]:''}"/><text class="dn${l?' d'+l:''}" x="${cx}" y="${cy+5}">${DN[k][0]}</text>
-    <text class="dl" x="${lx}" y="${ly}" text-anchor="${an}" ${ch?'style="fill:var(--red)"':''}>${l?l+'%':'—'}</text>
-    <text class="ds" x="${lx}" y="${ly+16}" text-anchor="${an}">${cur!=null?'стоит '+cur+'%':DN[k][1].split(' ')[0].toLowerCase()}</text></g>`};
-  const flow=(x1,y1,x2,y2,l)=>`<line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ar)" style="opacity:${l?0.25+l/140:0.25}"/>`;
-  $('map').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--slate)"/></marker></defs>
-  ${room(B,'Подвал','3,8 × 6 м · высота 1,5 м · песок')}${room(G,'Гараж','3,8 × 6 м · над подвалом')}
-  <rect class="pit" x="${B.x+75}" y="${B.y+B.h-204}" width="78" height="204"/><text class="sm" x="${B.x+114}" y="${B.y+B.h-100}" text-anchor="middle">яма</text>
-  <rect x="${B.x+128}" y="${B.y+3}" width="12" height="12" fill="var(--ink)"/><text class="sm" x="${B.x+146}" y="${B.y+28}">3 датчик</text>
-  ${flow(B.x+B.w-42,B.y+B.h-44,B.x+44,B.y+44,r?.b1)}${flow(G.x+42,G.y+G.h-44,G.x+G.w-44,G.y+44,r?.g4)}
-  <line class="gate" x1="${G.x+48}" y1="${G.y+G.h}" x2="${G.x+192}" y2="${G.y+G.h}"/><text class="sm" x="${G.x+120}" y="${G.y+G.h+18}" text-anchor="middle">ворота</text>
-  ${dp('b1',B.x+B.w-26,B.y+B.h-26,B.x+B.w-8,B.y+B.h-82,'end')}
-  ${dp('b2',B.x+26,B.y+26,B.x+52,B.y+30,'start')}
-  ${dp('g4',G.x+26,G.y+G.h-26,G.x+52,G.y+G.h-30,'start')}
-  ${dp('g5',G.x+G.w-26,G.y+26,G.x+G.w-52,G.y+30,'end')}`;
+/* ---------- главный экран: разрез ---------- */
+function renderScene(b,g,o,cur){
+  const Lv=k=>rec?.[k]?.l,Cv=k=>cur?.[k];
+  const snow=o&&o.t<0;
+  const roomBox=(x,y,w,h,r,name,cy,stale,ny)=>{const s=st(r);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:var(--card)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${s.c};opacity:${r?.13:0}"/>
+    <text class="rn" x="${x+12}" y="${ny}">${name}</text>
+    <g transform="translate(180 ${cy})"><rect x="-38" y="-13" width="76" height="22" rx="11" style="fill:${s.c}"/><text class="pill" y="3">${s.t}</text>
+    <text class="rh" y="36">${r?fmt(r.rh,0)+'%':'—'}</text><text class="rt" y="54">${r?fmt(r.t)+'° · '+ago(r.ts)+(stale?' · устарело':''):'внесите показания'}</text></g>`};
+  const damper=(k,cx,cy,lx,ly,an,kind)=>{const l=Lv(k),c=Cv(k),ch=l!=null&&c!=null&&c!==l,show=l??c,rr=show?3+8*Math.sqrt(show/100):0;
+    return `<g class="${ch?'pulse':''}"><title>${DN[k][1]}</title><circle class="dc${ch?' ch':''}" cx="${cx}" cy="${cy}" r="13"/>${show?`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" style="fill:${COL[show]}"/>`:''}
+    <text class="dpl${ch?' red':''}" x="${lx}" y="${ly}" text-anchor="${an}">${l!=null?l+'%':c!=null?c+'%':'—'}</text><text class="dps${ch?' red':''}" x="${lx}" y="${ly+13}" text-anchor="${an}">${ch?'сейчас '+c+'%':kind+' · '+DN[k][0]}</text></g>`};
+  const flow=(d,l)=>l?`<path class="flow" d="${d}" style="opacity:${(.3+l/150).toFixed(2)};animation-duration:${(6.5-l/25).toFixed(1)}s"/>`:'';
+  $('scene').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    <pattern id="soil" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" style="fill:var(--earth)"/><circle cx="3" cy="4" r="1.3" style="fill:var(--earthd)"/><circle cx="10" cy="10" r="1" style="fill:var(--earthd)"/></pattern></defs>
+  <rect width="360" height="150" fill="url(#sky)"/>
+  <rect y="150" width="360" height="190" fill="url(#soil)"/>
+  <rect y="147" width="360" height="5" style="fill:${snow?'#fff':'var(--grass)'}"/>
+  ${o?`<text class="wx1" x="12" y="20">Улица ${snow?'❄️':'☁️'}</text><text class="wx2" x="12" y="40">${fmt(o.t)}° · ${fmt(o.rh,0)}%</text>`:'<text class="wx1" x="12" y="24">Погода не загружена</text>'}
+  <path class="pipe" d="M80 178 H68 V136"/><path class="pipe" d="M280 262 H292 V136"/>
+  ${roomBox(80,58,200,92,freshG()||g,'Гараж',84,g&&!freshG(),76)}
+  ${snow?'<rect x="76" y="50" width="208" height="7" rx="3" fill="#fff"/>':''}
+  <rect x="76" y="55" width="208" height="4" style="fill:var(--ink)"/>
+  <rect x="76" y="150" width="208" height="10" style="fill:var(--slab)"/>
+  ${roomBox(80,160,200,120,b,'Подвал',190,0,268)}
+  <rect x="80" y="274" width="200" height="6" style="fill:var(--earthd)"/>
+  <rect class="wall" x="80" y="58" width="200" height="92"/><rect class="wall" x="80" y="160" width="200" height="120"/>
+  ${flow('M96 132 C150 130 220 82 264 78',Lv('g4')??Cv('g4'))}${flow('M264 262 C210 264 140 180 96 178',Lv('b1')??Cv('b1'))}
+  ${damper('g4',80,132,8,124,'start','приток')}${damper('g5',280,76,352,72,'end','вытяжка')}
+  ${damper('b2',80,178,8,200,'start','вытяжка')}${damper('b1',280,262,352,234,'end','приток')}
+  <text class="dps" x="180" y="300" text-anchor="middle">пол подвала: песок под плёнкой</text>
+  <text class="dps" x="180" y="322" text-anchor="middle">Цель: влажность не выше ${fmt(S.cfg.target,0)}%</text>`;
 }
-function renderNums(b,o){
-  const row=(n,x,s)=>x?`<tr><th>${n}<small>${s}</small></th><td>${fmt(x.t)}°</td><td>${fmt(x.rh,0)}%</td><td>${fmt(DEW(x.t,x.rh))}°</td><td>${fmt(AH(x.t,x.rh))}</td></tr>`:`<tr><th>${n}</th><td colspan="4" class="mut">нет данных</td></tr>`;
-  $('nums').innerHTML=row('Подвал',b,b?ago(b.ts):'')+row('Улица',o,S.cfg.wxAt?'погода '+ago(S.cfg.wxAt):'');
-  if(b&&o){const d=AH(b.t,b.rh)-AH(o.t,o.rh);$('delta').textContent=d>0.3?`На улице воздух суше на ${fmt(d)} г/м³: проветривание выносит влагу из подвала.`:d<-0.3?`На улице воздух влажнее на ${fmt(-d)} г/м³: проветривание добавит влаги в подвал.`:'Влажность воздуха на улице и в подвале почти одинаковая: проветривание почти ничего не меняет.'}
-}
-/* главный экран: две крупные карточки — что сделать с затворами */
-function renderTiles(b,o,cur){
-  const one=(name,k1,k2,line)=>{
-    const r=rec?.[k1],l=r?.l,c1=cur?.[k1],c2=cur?.[k2],ch=l!=null&&c1!=null&&(c1!==l||c2!==l);
-    const st=l==null?'':c1==null?'<p class="mut">Положение ещё не отмечено</p>':ch?`<p class="chg">Переставить: сейчас ${c1===c2?c1+'%':c1+'% и '+c2+'%'}</p>`:'<p class="okk">✓ Стоят правильно</p>';
-    return `<div class="tile${r?.risk?' risk':''}"><div class="tl">${name}</div><div class="ts">затворы ${DN[k1][0]} и ${DN[k2][0]}</div>
-      <div class="tv">${l!=null?l+'%':'—'}</div><div class="lv"><i style="width:${l||0}%;background:${l?COL[l]:'none'}"></i></div>
-      ${st}<p>${r?esc(r.why[0].toUpperCase()+r.why.slice(1))+'.':'Нужны данные: '+(o?'внесите показания датчика.':'укажите место в настройках.')}</p>${line?`<p class="mut">${line}</p>`:''}</div>`};
-  const ln=(n,x,s)=>x?`${n}: ${fmt(x.t)}°, ${fmt(x.rh,0)}%${s?' · '+s:''}`:'';
-  $('tiles').innerHTML=one('Подвал','b1','b2',ln('Подвал',b,b?ago(b.ts):''))+one('Гараж','g4','g5',ln('Улица',o,''));
+const verb=l=>({100:'открыть полностью',50:'открыть наполовину',25:'приоткрыть',5:'почти закрыть'})[l];
+function aperture(l){const rr=l?6+18*Math.sqrt(l/100):0;
+  return `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="26" style="fill:var(--bg);stroke:var(--line);stroke-width:2"/>${l?`<circle cx="28" cy="28" r="${rr.toFixed(1)}" style="fill:${COL[l]}"/>`:''}</svg>`}
+function renderActs(cur,o){
+  const one=rm=>{const k1=R[rm].k1,k2=R[rm].k2,r=rec?.[k1],l=r?.l,c1=cur?.[k1],c2=cur?.[k2],ch=l!=null&&c1!=null&&(c1!==l||c2!==l);
+    const cls=l==null?'na':c1==null?'new':ch?'go':'';
+    const stt=l==null?'':c1==null?'<div class="as new">Положение ещё не отмечено</div>':ch?`<div class="as go">Сейчас ${c1===c2?c1+'%':c1+'% и '+c2+'%'} — переставьте</div>`:'<div class="as ok">✓ Уже стоит так</div>';
+    const note=rm==='g'&&r?.wx?`<div class="aw" style="margin-top:4px">Совет только по погоде: ${lastG()?'показаниям гаража больше суток':'датчик гаража ещё не вносили'}.</div>`:'';
+    return `<div class="act ${cls}">${aperture(l)}<div><div class="an">${R[rm].name} · затворы ${DN[k1][0]} и ${DN[k2][0]}</div>
+      <div class="av">${l!=null?`${l}% <span>${verb(l)}</span>`:'—'}</div>
+      <div class="aw">${r?esc(cap(r.why))+'.':o?'Внесите показания датчика подвала, и здесь появится совет.':'Укажите место в настройках, чтобы загрузить погоду.'}</div>${note}${stt}</div></div>`};
+  $('acts').innerHTML=one('g')+one('b');
   $('done').disabled=!rec;
 }
-let dirty=false;
+function renderVerdict(b,o,cur){
+  const v=$('verdict'),t=$('vtext');let cls='wait',h;
+  if(!o)h='Укажите место в настройках<small>Без погоды приложение не может советовать.</small>';
+  else{const ks=Object.keys(rec||{}),ch=cur&&ks.some(k=>cur[k]!==rec[k].l);
+    if(!cur)h='Выставьте затворы, как показано ниже<small>и нажмите «Выставил так — сохранить».</small>';
+    else if(ch){cls='go';h='Переставьте затворы<small>Подсказки ниже, затвор с красной обводкой на схеме нужно переставить.</small>'}
+    else{cls='ok';h='Всё в порядке<small>Затворы стоят как нужно.'+(b?'':' Для подвала внесите показания датчика.')+'</small>'}}
+  v.className='card verdict '+cls;t.innerHTML=h;
+}
+function renderEntry(){
+  const x=room==='b'?lastB():lastG();
+  document.querySelectorAll('.seg button').forEach(bt=>{const on=bt.dataset.r===room;bt.classList.toggle('on',on);bt.setAttribute('aria-selected',on)});
+  $('msave').textContent='Сохранить показания '+R[room].word;
+  $('mlast').textContent=x?`Последний замер ${R[room].word}: ${fmt(x.t)}°, ${fmt(x.rh,0)}%, ${when(x.ts)} (${ago(x.ts)}).`:`Показаний ${R[room].word} пока нет.`;
+}
+function renderNums(b,g,o){
+  const row=(n,x,s)=>x?`<tr><th>${n}<div class="mut" style="font-weight:400;font-size:12px">${s}</div></th><td>${fmt(x.t)}°</td><td>${fmt(x.rh,0)}%</td><td>${fmt(DEW(x.t,x.rh))}°</td><td>${fmt(AH(x.t,x.rh))}</td></tr>`:`<tr><th>${n}</th><td colspan="4" class="mut">нет данных</td></tr>`;
+  $('nums').innerHTML=row('Гараж',g,g?ago(g.ts):'')+row('Подвал',b,b?ago(b.ts):'')+row('Улица',o,S.cfg.wxAt?'погода '+ago(S.cfg.wxAt):'');
+  const tx=(n,x)=>{if(!x||!o)return'';const d=AH(x.t,x.rh)-AH(o.t,o.rh);return `${n}: `+(d>0.3?`на улице воздух суше на ${fmt(d)} г/м³, проветривание сушит.`:d<-0.3?`на улице воздух влажнее на ${fmt(-d)} г/м³, проветривание добавит влаги.`:'воздух внутри и на улице почти одинаковый.')};
+  $('delta').textContent=[tx('Гараж',g),tx('Подвал',b)].filter(Boolean).join(' ')||'Сравнение с улицей появится, когда будут показания и погода.';
+}
 function renderDampers(){
   const c=S.dampers.at(-1),keep=dirty?Object.fromEntries(Object.keys(DN).map(k=>[k,$('s_'+k)?.value])):null;
   $('dtab').innerHTML=Object.keys(DN).map(k=>{const l=rec?.[k]?.l,cur=c?.[k];
-    return `<tr><td><b>${DN[k][0]}</b> · ${DN[k][1]}</td><td class="mut">${DN[k][2]}</td><td><select id="s_${k}" aria-label="${DN[k][1]}">${LV.slice().reverse().map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></td><td>${l?`<span class="${cur!=null&&cur!==l?'chg':''}">${l}%</span> <span class="mut">— ${esc(rec[k].why)}</span>`:'<span class="mut">нужны данные</span>'}</td></tr>`}).join('');
+    return `<tr><td><b>${DN[k][0]}</b> · ${DN[k][1]}</td><td><select id="s_${k}" aria-label="${DN[k][1]}">${LV.slice().reverse().map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></td><td data-l="Совет">${l?`<span class="${cur!=null&&cur!==l?'chg':''}">${l}%</span>`:'<span class="mut">нужны данные</span>'}</td></tr>`}).join('');
   for(const k of Object.keys(DN))$('s_'+k).value=keep?.[k]??String(c?.[k]??(rec?.[k]?.l||100));
 }
-$('dtab').addEventListener('change',()=>{dirty=true});
-function renderPlan(b){
-  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>=now-1.5*H&&p.ts<=now+72*H&&new Date(p.ts).getHours()%3===0);
-  if(!b||!F.length){$('plan').innerHTML='<p class="mut">Чтобы составить план, нужны показания подвала и погода.</p>';return}
-  const cols=F.map(p=>{const r=decide(b,p),g=garage(p,p.ts),d=new Date(p.ts),h=d.getHours(),nd=h===0;
+function renderPlan(){
+  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>now+H&&p.ts<=now+72*H&&new Date(p.ts).getHours()%3===0);
+  if(!F.length||!rec){$('plan').innerHTML='<p class="mut">Чтобы составить план, нужна погода.</p>';return}
+  const bx=x=>x?`<div class="bx"><i style="height:${Math.max(x.l,8)}%;background:${COL[x.l]}"></i></div>`:'<div class="bx"></div>';
+  // первый столбец — «сейчас»: ровно то же, что в карточках советов
+  const cols=`<div class="col" style="flex-basis:34px" title="Сейчас · гараж ${rec.g4.l}%${rec.b1?' · подвал '+rec.b1.l+'%':''}">${bx(rec.g4)}${bx(rec.b1)}<span style="font-weight:700;color:var(--ink)">сейч.</span></div>`+F.map(p=>{const r=recAt(p.ts,p),d=new Date(p.ts),h=d.getHours(),nd=h===0;
     const lbl=nd?d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):h%6===0?pad(h):'';
-    return `<div class="col${nd?' day':''}" title="${when(p.ts)}: ${fmt(p.t)}°, ${fmt(p.rh,0)}% · подвал ${r.l}% · гараж ${g.l}%"><div class="bx"><i style="height:${Math.max(r.l,8)}%;background:${COL[r.l]}"></i></div><div class="bx"><i style="height:${Math.max(g.l,8)}%;background:${COL[g.l]}"></i></div><span>${lbl}</span></div>`}).join('');
-  $('plan').innerHTML=`<div class="rowlbl"><div>Подвал 1·2</div><div>Гараж 4·5</div></div>`+cols;
+    return `<div class="col${nd?' day':''}" title="${when(p.ts)}: ${fmt(p.t)}°, ${fmt(p.rh,0)}% · гараж ${r.g4.l}%${r.b1?' · подвал '+r.b1.l+'%':''}">${bx(r.g4)}${bx(r.b1)}<span>${lbl}</span></div>`}).join('');
+  $('plan').innerHTML=`<div class="rowlbl"><div>Гараж 4·5</div><div>Подвал 1·2</div></div>`+cols;
 }
-/* Расчёт на срок отсутствия: для каждого положения затворов моделируем влажность подвала
-   по почасовому прогнозу и выбираем положение с наименьшим «штрафом». */
-const RHat=(ah,T)=>ah*(273.15+T)/(psat(T)*2.1674);
-let awayRes=null;
-function awayPlan(b,days){
-  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>=now-H&&p.ts<=now+days*D);
-  if(!b||F.length<3)return null;
-  const m=S.model,k=m?.ok?m.k:2,s=m?.ok?Math.max(m.s,0):0.3,c=S.cfg,Tb=b.t,sat=AH(Tb,100),coldW=Tb<c.minT+3?2:0.3;
-  const res=LV.map(L=>{
-    let ah=AH(b.t,b.rh),over=0,cond=0,cold=0,prev=F[0].ts;
-    for(const p of F){
-      const dd=Math.max(0,(p.ts-prev)/D),hh=dd*24||1;prev=p.ts;
-      ah=Math.min(Math.max(ah+(k*L/100*(AH(p.t,p.rh)-ah)+s)*dd,0.5),sat);
-      const rh=RHat(ah,Tb);
-      if(rh>c.target)over+=hh;
-      if(DEW(Tb,rh)>=Tb-2.5)cond+=hh;
-      if(L>5&&DEW(p.t,p.rh)>=Tb-1)cond+=hh*L/100;
-      if(p.t<Tb-5)cold+=hh*L/100*(p.t<-10?2:1);
-    }
-    return{L,rh:RHat(ah,Tb),over,cond,cold,score:over+cond*5+cold*coldW};
-  });
-  const best=res.slice().sort((a,b)=>a.score-b.score||Math.abs(a.L-25)-Math.abs(b.L-25))[0];
-  const gl=F.map(p=>LV.indexOf(garage(p,p.ts).l)),g=LV[Math.floor(gl.reduce((x,y)=>x+y,0)/gl.length)];
-  return{res,best,g,end:F.at(-1).ts,short:F.at(-1).ts<now+days*D-6*H,guess:!m?.ok,days};
+/* срок отсутствия: моделируем влажность по прогнозу для каждого положения и берём лучшее */
+function sim(rm,x,F,Tat){
+  const m=S.models?.[rm],k=m?.ok?m.k:(rm==='b'?2:3),s=m?.ok?Math.max(m.s,0):(rm==='b'?0.3:0.2),c=S.cfg,coldW=rm==='b'?(x.t<c.minT+3?2:0.3):0;
+  const res=LV.map(L=>{let ah=AH(x.t,x.rh),over=0,cond=0,cold=0,prev=F[0].ts;
+    for(const p of F){const dd=Math.max(0,(p.ts-prev)/D),hh=dd*24||1,T=Tat(p);prev=p.ts;
+      ah=Math.min(Math.max(ah+(k*L/100*(AH(p.t,p.rh)-ah)+s)*dd,0.5),AH(T,100));
+      const rh=RHat(ah,T);if(rh>c.target)over+=hh;if(DEW(T,rh)>=T-2.5)cond+=hh;if(L>5&&DEW(p.t,p.rh)>=T-1)cond+=hh*L/100;if(p.t<T-5)cold+=hh*L/100*(p.t<-10?2:1)}
+    return{L,rh:RHat(ah,Tat(F.at(-1))),over,cond,cold,score:over+cond*5+cold*coldW}});
+  return{res,best:res.slice().sort((a,b)=>a.score-b.score||Math.abs(a.L-25)-Math.abs(b.L-25))[0],guess:!m?.ok};
 }
-function renderAway(b){
-  const days=Math.min(16,Math.max(1,Math.round(num($('away').value)||1)));
-  const a=awayRes=awayPlan(b,days),o=$('awayOut');
-  if(!a){o.innerHTML='<p class="mut">Для расчёта нужны показания подвала и прогноз погоды.</p>';return}
+function awayPlan(days){
+  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>=now-H&&p.ts<=now+days*D);if(F.length<3)return null;
+  const b=lastB(),g=freshG(),a={end:F.at(-1).ts,short:F.at(-1).ts<now+days*D-6*H,days};
+  if(b)a.b=sim('b',b,F,()=>b.t);
+  if(g)a.g=sim('g',g,F,p=>gEst(g,p.ts).t);
+  else{const gl=F.map(p=>LV.indexOf(garageWx(p,p.ts).l));a.gl=LV[Math.floor(gl.reduce((x,y)=>x+y,0)/gl.length)]}
+  return a;
+}
+function renderAway(){
+  const days=Math.min(16,Math.max(1,Math.round(num($('away').value)||1))),a=awayRes=awayPlan(days),o=$('awayOut');
+  if(!a){o.innerHTML='<p class="mut">Для расчёта нужен прогноз погоды.</p>';return}
   const dn=d=>d%10===1&&d%100!==11?'день':[2,3,4].includes(d%10)&&![12,13,14].includes(d%100)?'дня':'дней';
-  o.innerHTML=`<p class="lead" style="margin:8px 0">На ${days} ${dn(days)}, до ${when(a.end)}: подвал, затворы 1 и 2 — <b>${a.best.L}%</b>, гараж, затворы 4 и 5 — <b>${a.g}%</b>.</p>
-  <p class="mut" style="margin:0 0 8px">${a.short?`Прогноз есть только до ${when(a.end)}, расчёт сделан на этот срок. `:''}Ожидаемая влажность подвала к концу срока — около ${fmt(a.best.rh,0)}%${a.best.cond>0?`, риск конденсата примерно ${fmt(a.best.cond,0)} ч`:', конденсата не ожидается'}. ${a.guess?'Пока в истории мало данных, поэтому расчёт приблизительный и уточнится со временем.':'Расчёт учитывает, как ваш подвал вёл себя раньше.'} Температура подвала считается неизменной.</p>
-  <div class="scroll"><table><thead><tr><th>Положение 1·2</th><th>Влажность к концу</th><th>Часов выше цели</th><th>Часов риска конденсата</th><th>Выстуживание</th></tr></thead><tbody>${a.res.slice().reverse().map(r=>`<tr${r===a.best?' style="font-weight:600;color:var(--slate)"':''}><td>${r.L}%${r===a.best?' ✓':''}</td><td>${fmt(r.rh,0)}%</td><td>${fmt(r.over,0)}</td><td>${fmt(r.cond,0)}</td><td>${r.cold<1?'нет':r.cold<30?'слабое':r.cold<100?'заметное':'сильное'}</td></tr>`).join('')}</tbody></table></div>
-  <p class="mut" style="margin:6px 0 0;font-size:14px">Выбор взвешивает всё вместе: часы выше цели, риск конденсата (самое важное) и выстуживание подвала морозным воздухом${b.t<S.cfg.minT+3?', которое сейчас особенно опасно, так как подвал близок к минимальной температуре':''}.</p>`;
+  const gl=a.g?a.g.best.L:a.gl;
+  const line=(n,x)=>x?`${n} к концу срока — около ${fmt(x.best.rh,0)}%${x.best.cond>0?`, риск конденсата примерно ${fmt(x.best.cond,0)} ч`:', конденсата не ожидается'}.`:'';
+  o.innerHTML=`<div class="acts" style="margin-top:12px">
+    <div class="act">${aperture(gl)}<div><div class="an">Гараж · затворы 4 и 5</div><div class="av">${gl}% <span>${verb(gl)}</span></div><div class="aw">${a.g?line('Влажность гаража',a.g):'Посчитано только по прогнозу погоды: нет свежих показаний гаража.'}</div></div></div>
+    ${a.b?`<div class="act">${aperture(a.b.best.L)}<div><div class="an">Подвал · затворы 1 и 2</div><div class="av">${a.b.best.L}% <span>${verb(a.b.best.L)}</span></div><div class="aw">${line('Влажность подвала',a.b)}</div></div></div>`:'<p class="mut">Для подвала нужны показания датчика.</p>'}</div>
+  <p class="mut" style="font-size:14px">На ${days} ${dn(days)}, до ${when(a.end)}. ${a.short?`Прогноз есть только до ${when(a.end)}. `:''}${(a.b?.guess||a.g?.guess)?'Пока данных мало, расчёт приблизительный и уточнится со временем. ':''}Выбор взвешивает часы выше цели, риск конденсата (важнее всего) и выстуживание подвала морозным воздухом.</p>`;
 }
 function drawHist(){
   const svg=$('hist'),W=svg.clientWidth||600,days=+$('range').value,t1=Date.now(),t0=t1-days*D;
-  const R=S.readings.filter(r=>r.ts>=t0),O=S.outdoor.filter(r=>r.ts>=t0&&r.ts<=t1);
-  if(!R.length&&!O.length){svg.setAttribute('height',40);svg.innerHTML='<text x="0" y="24">За этот период данных пока нет.</text>';return}
+  const B=S.readings.filter(r=>r.ts>=t0),G=S.greadings.filter(r=>r.ts>=t0),O=S.outdoor.filter(r=>r.ts>=t0&&r.ts<=t1);
+  if(!B.length&&!G.length&&!O.length){svg.setAttribute('height',40);svg.innerHTML='<text x="0" y="24">За этот период данных пока нет.</text>';return}
   const L=34,x=ts=>L+(ts-t0)/(t1-t0)*(W-L-8);let y0=22,out='';
   const panel=(title,ph,series,refs=[])=>{
-    const vs=series.flatMap(s=>s.p.map(v=>v[1])).concat(refs.map(r=>r.v));if(!vs.length)return;
+    series=series.filter(s=>s.p.length);const vs=series.flatMap(s=>s.p.map(v=>v[1])).concat(refs.map(r=>r.v));if(!vs.length)return;
     let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<2){lo-=1;hi+=1}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
     const y=v=>y0+ph-(v-lo)/(hi-lo)*ph;
-    out+=`<text x="0" y="${y0-8}" style="fill:var(--ink);font-weight:600">${title}</text>`;
+    out+=`<text x="0" y="${y0-8}" style="fill:var(--ink);font-weight:700;font-size:12px">${title}</text>`;
     for(let i=0;i<=2;i++){const v=lo+(hi-lo)*i/2;out+=`<line class="gl" x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v)+4}">${fmt(v,0)}</text>`}
-    for(const r of refs)out+=`<line x1="${L}" x2="${W-8}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="var(--red)" stroke-dasharray="3 4"/><text x="${W-10}" y="${y(r.v)-4}" text-anchor="end" style="fill:var(--red)">${r.l}</text>`;
+    for(const r of refs)out+=`<line x1="${L}" x2="${W-8}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="var(--wet)" stroke-dasharray="3 4"/><text x="${W-10}" y="${y(r.v)-4}" text-anchor="end" style="fill:var(--wet)">${r.l}</text>`;
     for(const s of series){let d='',pr=null;for(const [t,v] of s.p){d+=(pr==null||t-pr>s.gap?'M':'L')+x(t).toFixed(1)+' '+y(v).toFixed(1);pr=t}
       out+=`<path class="ln" d="${d}" stroke="${s.c}" ${s.dash?'stroke-dasharray="5 4" stroke-width="1.5"':''}/>`;
       if(s.dots)for(const [t,v] of s.p)out+=`<circle cx="${x(t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="${s.c}"/>`}
-    out+=series.map((s,i)=>`<text x="${L+6+i*150}" y="${y0+ph+16}" style="fill:${s.c}">${s.n}</text>`).join('');
-    y0+=ph+48;
+    out+=series.map((s,i)=>`<text x="${L+6+i*90}" y="${y0+ph+16}" style="fill:${s.c}">${s.n}</text>`).join('');
+    y0+=ph+46;
   };
-  const dots=R.length<60;
-  panel('Относительная влажность, %',140,[{n:'подвал',c:'var(--slate)',dots,gap:48*H,p:R.map(r=>[r.ts,r.rh])},{n:'улица',c:'var(--mut)',dash:1,gap:6*H,p:O.map(r=>[r.ts,r.rh])}],[{v:S.cfg.target,l:'цель'}]);
-  panel('Абсолютная влажность, г/м³',110,[{n:'подвал',c:'var(--slate)',dots,gap:48*H,p:R.map(r=>[r.ts,AH(r.t,r.rh)])},{n:'улица',c:'var(--mut)',dash:1,gap:6*H,p:O.map(r=>[r.ts,AH(r.t,r.rh)])}]);
-  panel('Температура, °C',90,[{n:'подвал',c:'var(--red)',dots,gap:48*H,p:R.map(r=>[r.ts,r.t])},{n:'улица',c:'var(--mut)',dash:1,gap:6*H,p:O.map(r=>[r.ts,r.t])}]);
-  out+=`<text x="0" y="${y0-8}" style="fill:var(--ink);font-weight:600">Затворы подвала</text>`;
-  S.dampers.forEach((d,i)=>{const a=Math.max(d.ts,t0),b=Math.min(S.dampers[i+1]?.ts??t1,t1);if(b<=a)return;const l=Math.min(d.b1,d.b2);
-    out+=`<rect x="${x(a)}" y="${y0}" width="${Math.max(1,x(b)-x(a))}" height="14" fill="${COL[l]}"><title>${l}% с ${when(d.ts)}</title></rect>`});
-  y0+=34;
-  const st=days<=2?6*H:days<=7?D:days<=30?5*D:15*D,f=new Date(t0);f.setHours(0,0,0,0);
-  for(let t=f.getTime()+D;t<t1;t+=st)out+=`<text x="${x(t)}" y="${y0-6}" text-anchor="middle">${new Date(t).toLocaleString('ru-RU',st<D?{day:'numeric',hour:'2-digit'}:{day:'numeric',month:'short'})}</text>`;
-  svg.setAttribute('height',y0);svg.innerHTML=out;
+  const S3=f=>[{n:'подвал',c:'var(--acc)',dots:B.length<60,gap:48*H,p:B.map(r=>[r.ts,f(r)])},{n:'гараж',c:'var(--gar)',dots:G.length<60,gap:48*H,p:G.map(r=>[r.ts,f(r)])},{n:'улица',c:'var(--mut)',dash:1,gap:6*H,p:O.map(r=>[r.ts,f(r)])}];
+  panel('Относительная влажность, %',130,S3(r=>r.rh),[{v:S.cfg.target,l:'цель'}]);
+  panel('Воды в воздухе, г/м³',100,S3(r=>AH(r.t,r.rh)));
+  panel('Температура, °C',90,S3(r=>r.t));
+  for(const [n,k] of [['Затворы гаража','g4'],['Затворы подвала','b1']]){
+    out+=`<text x="0" y="${y0-8}" style="fill:var(--ink);font-weight:700;font-size:12px">${n}</text>`;
+    S.dampers.forEach((d,i)=>{const a=Math.max(d.ts,t0),b=Math.min(S.dampers[i+1]?.ts??t1,t1);if(b<=a)return;const l=Math.min(d[k],d[k==='g4'?'g5':'b2']);
+      out+=`<rect x="${x(a)}" y="${y0}" width="${Math.max(1,x(b)-x(a))}" height="12" rx="2" fill="${COL[l]}"><title>${l}% с ${when(d.ts)}</title></rect>`});
+    y0+=34}
+  const stp=days<=2?6*H:days<=7?D:days<=30?5*D:15*D,f=new Date(t0);f.setHours(0,0,0,0);
+  for(let t=f.getTime()+D;t<t1;t+=stp)out+=`<text x="${x(t)}" y="${y0-4}" text-anchor="middle">${new Date(t).toLocaleString('ru-RU',stp<D?{day:'numeric',hour:'2-digit'}:{day:'numeric',month:'short'})}</text>`;
+  svg.setAttribute('height',y0+4);svg.innerHTML=out;
 }
 function renderFacts(){
-  const m=S.model,r=S.readings,f=[],t0=sinceTs(),n=m?.n||0;
-  const dd=d=>new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
-  if(!r.length){$('facts').innerHTML='<p class="mut">Выводы появятся, когда вы внесёте несколько показаний датчика. Вносите их 1–2 раза в день.</p>';return}
-  // 1. Как меняется подвал за последние сутки
-  const last=r.at(-1),prev=r.filter(x=>x.ts<=last.ts-20*H).at(-1);
-  if(prev){const d=last.rh-prev.rh,da=AH(last.t,last.rh)-AH(prev.t,prev.rh);
-    const w=da>0.2?'Сыреет':da<-0.2?'Сохнет':'Без изменений';
-    f.push(['Подвал сейчас',w,`Сравнение замера ${when(last.ts)} с замером ${when(prev.ts)}. Влажность по датчику ${d===0?'не изменилась':(d>0?'выросла':'снизилась')+' на '+fmt(Math.abs(d),0)+'%'}. Воды в воздухе стало ${Math.abs(da)<0.05?'столько же':(da>0?'больше':'меньше')+' на '+fmt(Math.abs(da))+' г на каждый кубометр'}.`])}
-  // 2. Обучение
-  if(m?.ok){
-    const pct=Math.round((1-Math.exp(-m.k))*100);
-    f.push(['Сколько влаги даёт пол и стены',m.s>0?`${fmt(m.s*34,0)} г воды в сутки`:'почти нисколько',m.s>0?`Столько воды за сутки испаряется в подвал с пола и стен, если затворы закрыты. Это примерно ${fmt(m.s*34/1000,2)} литра. Проветривание должно успевать выносить её.`:'По замерам подвал сам почти не добавляет влаги: сырость приходит только с уличным воздухом.']);
-    f.push(['Как сильно сушит проветривание',`${pct}% за сутки`,`При полностью открытых затворах влажность подвала за сутки проходит примерно ${pct}% пути до уличной. Если на улице воздух суше, подвал сохнет на эту долю разницы.`]);
-  }else{
-    const need=10;
-    f.push(['Приложение изучает ваш подвал',`${Math.min(n,need)} из ${need}`,`<div class="lv" style="margin:6px 0 10px;background:var(--bg)"><i style="width:${Math.min(n,need)/need*100}%;background:var(--slate)"></i></div>`+
-      (n<need?`Чтобы советовать точнее, приложению нужно ${need} пар замеров${t0?' после '+dd(t0):''}. Пара засчитывается, если между двумя замерами прошло от 3 до 36 часов и затворы за это время не переставляли. Сейчас есть ${n}. Вносите показания 1–2 раза в день и сохраняйте положение затворов после каждой перестановки. Пока обучение идёт, советы строятся только по погоде и показаниям датчика: это надёжно, просто без учёта особенностей вашего подвала.`
-      :`Пар замеров уже ${n}, но связь между проветриванием и влажностью пока не видна. Так бывает, когда всё время одна погода и одно положение затворов. Связь проявится, когда затворы постоят в разных положениях при разной погоде.`),1]);
+  const f=[],dd=d=>new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),need=10;
+  for(const rm of ['g','b']){
+    const r=S[R[rm].key],nm=R[rm].name;if(!r.length)continue;
+    const last=r.at(-1),prev=r.filter(x=>x.ts<=last.ts-20*H&&x.ts>=last.ts-60*H).at(-1);
+    if(prev){const d=last.rh-prev.rh,da=AH(last.t,last.rh)-AH(prev.t,prev.rh);
+      f.push([`${nm} сейчас`,da>0.2?'Сыреет':da<-0.2?'Сохнет':'Без изменений',`Сравнение замера ${when(last.ts)} с замером ${when(prev.ts)}. Влажность по датчику ${d===0?'не изменилась':(d>0?'выросла':'снизилась')+' на '+fmt(Math.abs(d),0)+'%'}. Воды в воздухе стало ${Math.abs(da)<0.05?'столько же':(da>0?'больше':'меньше')+' на '+fmt(Math.abs(da))+' г на каждый кубометр'}.`])}
+    const m=S.models[rm];
+    if(m?.ok){const pct=Math.round((1-Math.exp(-m.k))*100),v=R[rm].vol;
+      f.push([`${nm}: сколько влаги даёт сам`,m.s>0?`${fmt(m.s*v,0)} г воды в сутки`:'почти нисколько',m.s>0?`Столько воды за сутки попадает в воздух ${R[rm].word} с пола, стен${rm==='g'?' и машины':''}, если затворы закрыты (около ${fmt(m.s*v/1000,2)} л). Проветривание должно успевать её выносить.`:'По замерам сырость приходит только с уличным воздухом.']);
+      f.push([`${nm}: как сушит проветривание`,`${pct}% за сутки`,`При полностью открытых затворах влажность ${R[rm].word} за сутки проходит примерно ${pct}% пути до уличной.`]);
+    }
+    const seg=m?.p||[];
+    if(seg.length){const g={};for(const s of seg)(g[s.op]=g[s.op]||[]).push(s.y);
+      const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,mx=Math.max(...Object.values(g).map(a=>Math.abs(avg(a))),0.01),v=R[rm].vol;
+      f.push([`${nm}: что было при каждом положении`,'',`<div class="bars">${LV.slice().reverse().filter(l=>g[l]).map(l=>{const a=avg(g[l]);return `<div><span style="width:40px">${l}%</span><b style="width:${Math.abs(a)/mx*45}%;background:${a<0?'var(--dry)':'var(--wet)'}"></b><span>${Math.abs(a*v)<1?'без изменений':(a<0?'сохнет':'сыреет')+', '+fmt(Math.abs(a*v),0)+' г/сут'}</span></div>`}).join('')}</div><span class="mut">Зелёная полоса — сохло, красная — набирало влагу. Среднее по замерам при разной погоде.</span>`,1]);
+      const dw=seg.filter(s=>s.dew).length;if(dw)f.push([`${nm}: опасные периоды`,`${dw} из ${seg.length}`,`Столько раз между замерами уличный воздух мог оседать конденсатом на стенах ${R[rm].word}. В такие периоды приложение советует прикрыть затворы до 5%.`]);
+    }
   }
-  if(t0)f.push(['Учитываются замеры',`с ${dd(t0)}`,'Более ранние замеры остались на графике, но в выводы не входят: до этой даты пол был без плёнки и подвал вёл себя иначе. Дату можно изменить в настройках.']);
-  // 3. Что дало каждое положение затворов
-  const seg=m?.p||[];
-  if(seg.length){const g={};for(const s of seg)(g[s.op]=g[s.op]||[]).push(s.y);
-    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,mx=Math.max(...Object.values(g).map(a=>Math.abs(avg(a))),0.01);
-    f.push(['Что было при каждом положении затворов','',`<div class="bars">${LV.slice().reverse().filter(l=>g[l]).map(l=>{const a=avg(g[l]);return `<div><span style="width:44px">${l}%</span><b style="width:${Math.abs(a)/mx*50}%;background:${a<0?'var(--slate)':'var(--red)'}"></b><span>${Math.abs(a*34)<1?'без изменений':(a<0?'сохнет':'сыреет')+', '+fmt(Math.abs(a*34),0)+' г воды/сут'}</span></div>`}).join('')}</div><span class="mut">Синяя полоса — при таком положении подвал сох, красная — набирал влагу. Это среднее по всем замерам, погода в них была разная.</span>`,1]);
-    const dw=seg.filter(s=>s.dew).length;if(dw)f.push(['Были опасные периоды',`${dw} из ${seg.length}`,'Столько раз между замерами уличный воздух был таким влажным, что мог оседать конденсатом на стенах подвала. В такие периоды приложение советует прикрыть затворы до 5%.']);
-  }
-  $('facts').innerHTML=f.map(([a,b,c,html])=>`<div class="fact"><div class="mut">${esc(a)}</div>${b?`<div class="big">${esc(b)}</div>`:''}<p>${html?c:esc(c)}</p></div>`).join('');
+  const learn=['g','b'].filter(rm=>!S.models[rm]?.ok);
+  if(learn.length)f.push(['Приложение изучает помещения','',learn.map(rm=>{const n=Math.min(S.models[rm]?.n||0,need);return `<div style="margin-top:6px"><b>${R[rm].name}: ${n} из ${need}</b><div class="prog"><i style="width:${n/need*100}%"></i></div></div>`}).join('')+
+    `<p>Чтобы советовать точнее, приложению нужно ${need} пар замеров по каждому помещению. Пара засчитывается, если между замерами прошло от 3 до 36 часов и затворы за это время не переставляли${sinceTs()?`. Для подвала считаются замеры с ${dd(sinceTs())}, когда постелили плёнку`:''}. Вносите показания 1–2 раза в день и сохраняйте положение затворов после каждой перестановки. Пока обучение идёт, советы строятся по погоде и датчикам — это надёжно, просто без учёта особенностей помещения.</p>`,1]);
+  $('facts').innerHTML=f.length?f.map(([a,b,c,html])=>`<div class="fact"><div class="mut" style="font-size:13px;font-weight:600">${esc(a)}</div>${b?`<div class="big">${esc(b)}</div>`:''}${html?c:`<p>${esc(c)}</p>`}</div>`).join(''):'<p class="mut">Выводы появятся, когда вы внесёте несколько показаний. Вносите их 1–2 раза в день.</p>';
 }
 function renderLog(){
   const a=S.dampers.slice(-20).reverse();
-  $('log').innerHTML=a.length?a.map(d=>`<tr><td>${when(d.ts)}</td><td>${d.b1}%</td><td>${d.b2}%</td><td>${d.g4}%</td><td>${d.g5}%</td></tr>`).join(''):'<tr><td colspan="5" class="mut">Положение затворов ещё не сохранено. Отметьте, как они стоят сейчас: это нужно для выводов.</td></tr>';
+  $('log').innerHTML=a.length?a.map(d=>`<tr><td>${when(d.ts)}</td><td>${d.b1}%</td><td>${d.b2}%</td><td>${d.g4}%</td><td>${d.g5}%</td></tr>`).join(''):'<tr><td colspan="5" class="mut">Положение затворов ещё не сохранено.</td></tr>';
 }
 function render(){
-  S.model=fit();
-  const b=S.readings.at(-1)||null,now=Date.now(),o=outAt(now),cur=S.dampers.at(-1);
-  rec=null;
-  if(o){const g=garage(o,now);rec={g4:g,g5:g};if(b){const r=decide(b,o);rec.b1=r;rec.b2=r}}
-  const lv=rec&&Object.fromEntries(Object.entries(rec).map(([k,v])=>[k,v.l]));
-  renderTiles(b,o,cur);renderMap(lv,cur);renderNums(b,o);renderDampers();renderPlan(b);drawHist();renderFacts();renderLog();
-  const v=$('verdict');
-  if(!b&&!o)v.textContent='Укажите место в настройках и внесите показания датчика: приложение подскажет, на сколько открыть каждый затвор.';
-  else if(!o)v.innerHTML='Показания подвала есть. Теперь <b>укажите место в настройках</b> и обновите погоду.';
-  else if(!b)v.innerHTML='Для подвала внесите показания датчика ниже. Совет для гаража уже готов.';
-  else{const ch=cur&&['b1','b2','g4','g5'].some(k=>cur[k]!==rec[k].l);
-    v.innerHTML=!cur?'Выставьте затворы, как показано ниже, и нажмите «Выставил так — сохранить».':ch?'<span class="warn">Переставьте затворы</span>, как показано ниже.':'<b>Всё в порядке:</b> затворы стоят как нужно.'}
-  renderAway(b);
+  S.models={b:fit('b'),g:fit('g')};
+  const b=lastB(),g=lastG(),now=Date.now(),o=outAt(now),cur=S.dampers.at(-1);
+  rec=o?recAt(now,o):null;
+  renderScene(b,g,o,cur);renderActs(cur,o);renderVerdict(b,o,cur);renderEntry();renderNums(b,g,o);renderDampers();renderPlan();renderAway();drawHist();renderFacts();renderLog();
+  $('sub').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+(S.cfg.wxAt?' · погода '+ago(S.cfg.wxAt):'');
   $('place').textContent=S.cfg.lat!=null?`Погода для: ${S.cfg.place||'выбранного места'} (${fmt(S.cfg.lat,2)}, ${fmt(S.cfg.lon,2)})`:'Место не выбрано.';
   $('wetNote').textContent=S.cfg.wetUntil>now?`Режим «мокрая машина» до ${when(S.cfg.wetUntil)}.`:'Нажмите, если машина заехала в снегу или мокрая: гараж 12 часов будет проветриваться сильнее.';
 }
@@ -464,7 +514,7 @@ function render(){
 /* ---------- погода: Open-Meteo ---------- */
 async function getWeather(quiet){
   const c=S.cfg;if(c.lat==null){if(!quiet)status('Сначала укажите место в настройках.',1);return}
-  const b=$('wx');b.disabled=true;if(!quiet)status('Загружаю погоду…');
+  const bt=$('wx');bt.disabled=true;if(!quiet)status('Загружаю погоду…');
   try{
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=temperature_2m,relative_humidity_2m&past_days=7&forecast_days=16&timezone=auto`);
     if(!r.ok)throw new Error('сервер ответил '+r.status);
@@ -474,7 +524,7 @@ async function getWeather(quiet){
     const cut=Date.now()-400*D;S.outdoor=sortA(S.outdoor.filter(p=>p.ts>cut));save('outdoor');
     c.wxAt=Date.now();save('cfg');status(quiet?'':`Погода обновлена (${n} часов).`);render();
   }catch(e){status('Не удалось загрузить погоду: '+(e.message||e)+'. Проверьте интернет.',1)}
-  finally{b.disabled=false}
+  finally{bt.disabled=false}
 }
 $('wx').addEventListener('click',()=>getWeather(false));
 $('find').addEventListener('click',async()=>{
@@ -492,54 +542,61 @@ $('geo').addEventListener('click',()=>{
     e=>status('Не удалось определить местоположение: '+e.message,1),{timeout:15000});
 });
 
+/* ---------- ввод показаний ---------- */
+document.querySelectorAll('.seg button').forEach(bt=>bt.addEventListener('click',()=>{room=bt.dataset.r;renderEntry()}));
 $('msave').addEventListener('click',()=>{
   const t=num($('mt').value),rh=num($('mrh').value),ts=parse($('mdt').value)||Date.now();
-  if(!okT(t)||!okR(rh)){status('Введите температуру и влажность подвала.',1);return}
+  if(!okT(t)||!okR(rh)){status(`Введите температуру и влажность ${R[room].word}.`,1);return}
   if(ts>Date.now()+10*6e4){status('Время не может быть в будущем.',1);return}
-  put('readings',{id:'r'+key(ts),ts,t,rh});$('mt').value=$('mrh').value='';$('mdt').value=lstr(Date.now());
-  status('Показания сохранены.');render();
+  put(R[room].key,{id:(room==='b'?'r':'g')+key(ts),ts,t,rh});$('mt').value=$('mrh').value='';$('mdt').value=lstr(Date.now());
+  status(`Показания ${R[room].word} сохранены.`);render();
 });
 
 /* ---------- затворы, настройки, копия ---------- */
-$('asRec').addEventListener('click',()=>{if(!rec){status('Пока нечего рекомендовать: нужны данные.',1);return}dirty=true;for(const k of Object.keys(DN))if(rec[k])$('s_'+k).value=String(rec[k].l)});
+$('dtab').addEventListener('change',()=>{dirty=true});
+$('asRec').addEventListener('click',()=>{if(!rec){status('Пока нечего советовать: нужны данные.',1);return}dirty=true;for(const k of Object.keys(DN))if(rec[k])$('s_'+k).value=String(rec[k].l)});
 $('dsave').addEventListener('click',()=>{const ts=Date.now(),o={id:'d'+ts,ts};for(const k of Object.keys(DN))o[k]=+$('s_'+k).value;dirty=false;put('dampers',o);status('Положение затворов сохранено.');render()});
-for(const id of ['target','minT'])$(id).addEventListener('change',()=>{S.cfg.target=num($('target').value)??60;S.cfg.minT=num($('minT').value)??3;save('cfg');render()});
-$('away').addEventListener('change',()=>{const v=Math.min(16,Math.max(1,Math.round(num($('away').value)||1)));$('away').value=v;S.cfg.away=v;save('cfg');renderAway(S.readings.at(-1)||null)});
-$('awaySet').addEventListener('click',()=>{if(!awayRes){status('Для расчёта нужны показания подвала и прогноз погоды.',1);return}dirty=true;$('s_b1').value=$('s_b2').value=String(awayRes.best.L);$('s_g4').value=$('s_g5').value=String(awayRes.g);$('dBox').open=true;$('dtab').scrollIntoView({behavior:'smooth',block:'center'});status('Положения выставлены. Переставьте затворы и нажмите «Я переставил — сохранить положение».')});
-$('wet').addEventListener('click',()=>{S.cfg.wetUntil=Date.now()+12*H;save('cfg');render()});
-$('range').addEventListener('change',drawHist);
-$('histBox').addEventListener('toggle',e=>{if(e.target.open)drawHist()});
 $('done').addEventListener('click',()=>{
   if(!rec){status('Пока нечего сохранять: нужны данные.',1);return}
   const c=S.dampers.at(-1),ts=Date.now(),o={id:'d'+ts,ts};
-  for(const k of Object.keys(DN))o[k]=rec[k]?.l??c?.[k]??100; // подвал без показаний — оставляем как было
+  for(const k of Object.keys(DN))o[k]=rec[k]?.l??c?.[k]??100;
   dirty=false;put('dampers',o);status('Положение затворов сохранено.');render();
 });
+for(const id of ['target','minT'])$(id).addEventListener('change',()=>{S.cfg.target=num($('target').value)??65;S.cfg.minT=num($('minT').value)??3;save('cfg');render()});
+$('since').addEventListener('change',()=>{S.cfg.since=$('since').value;save('cfg');render()});
+$('away').addEventListener('change',()=>{const v=Math.min(16,Math.max(1,Math.round(num($('away').value)||1)));$('away').value=v;S.cfg.away=v;save('cfg');renderAway()});
+$('awaySet').addEventListener('click',()=>{if(!awayRes){status('Для расчёта нужен прогноз погоды.',1);return}dirty=true;
+  if(awayRes.b)$('s_b1').value=$('s_b2').value=String(awayRes.b.best.L);
+  $('s_g4').value=$('s_g5').value=String(awayRes.g?awayRes.g.best.L:awayRes.gl);
+  $('dBox').open=true;$('dtab').scrollIntoView({behavior:'smooth',block:'center'});status('Положения выставлены. Переставьте затворы и нажмите «Сохранить положение».')});
+$('wet').addEventListener('click',()=>{S.cfg.wetUntil=Date.now()+12*H;save('cfg');render();status('Гараж 12 часов будет проветриваться сильнее.')});
+$('range').addEventListener('change',drawHist);
+$('histBox').addEventListener('toggle',e=>{if(e.target.open)drawHist()});
 $('exp').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify({app:'vent',v:1,saved:Date.now(),readings:S.readings,outdoor:S.outdoor,dampers:S.dampers,cfg:S.cfg})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'vent',v:2,saved:Date.now(),readings:S.readings,greadings:S.greadings,outdoor:S.outdoor,dampers:S.dampers,cfg:S.cfg})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`podval-${key(Date.now()).slice(0,8)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 });
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(j.app!=='vent')throw new Error('это не копия этого приложения');
-    for(const c of ['readings','outdoor','dampers']){for(const o of j[c]||[])if(o&&o.id&&isFinite(o.ts))upsert(c,o);sortA(S[c]);save(c)}
+    for(const c of ['readings','greadings','outdoor','dampers']){for(const o of j[c]||[])if(o&&o.id&&isFinite(o.ts))upsert(c,o);sortA(S[c]);save(c)}
     if(j.cfg)S.cfg={...S.cfg,...j.cfg};save('cfg');fillCfg();render();status('Копия загружена.');
   }catch(err){status('Не удалось загрузить копию: '+(err.message||err),1)}
 });
-const ro=new ResizeObserver(()=>drawHist());ro.observe($('hist'));
+new ResizeObserver(()=>drawHist()).observe($('hist'));
 
 /* ---------- запуск ---------- */
 function fillCfg(){$('away').value=S.cfg.away||1;$('city').value=S.cfg.city||'';$('target').value=S.cfg.target;$('minT').value=S.cfg.minT;$('since').value=S.cfg.since||''}
-$('since').addEventListener('change',()=>{S.cfg.since=$('since').value;save('cfg');render()});
-for(const c of ['readings','outdoor','dampers'])S[c]=sortA(load(c)||[]);
+for(const c of ['readings','greadings','outdoor','dampers'])S[c]=sortA(load(c)||[]);
 S.cfg={...S.cfg,...(load('cfg')||{})};
 $('mdt').value=lstr(Date.now());
 fillCfg();render();
 if(S.cfg.lat==null)$('setBox').open=true;
 if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
+setInterval(()=>{if(!document.hidden)render()},5*60e3);
 try{navigator.storage?.persist?.()}catch(_){}
 /* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
-const VER='2026-12-20d';
+const VER='2026-12-22a';
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
