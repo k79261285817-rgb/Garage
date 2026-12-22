@@ -204,6 +204,18 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
     <div><label for="minT">Подвал не холоднее, °C</label><input id="minT" type="number" min="-5" max="10"></div>
     <div class="full"><label for="since">Выводы по подвалу считать с даты</label><input id="since" type="date"></div>
   </div>
+  <h2 style="margin-top:18px">Помещения и трубы</h2>
+  <div class="form dims">
+    <div><label for="bL">Подвал: длина, м</label><input id="bL" type="number" step="0.1" min="0.5" max="50" inputmode="decimal"></div>
+    <div><label for="bW">ширина, м</label><input id="bW" type="number" step="0.1" min="0.5" max="50" inputmode="decimal"></div>
+    <div><label for="bH">высота, м</label><input id="bH" type="number" step="0.1" min="0.5" max="10" inputmode="decimal"></div>
+    <div><label for="bD">труба Ø, мм</label><input id="bD" type="number" step="5" min="20" max="500" inputmode="numeric"></div>
+    <div><label for="gL">Гараж: длина, м</label><input id="gL" type="number" step="0.1" min="0.5" max="50" inputmode="decimal"></div>
+    <div><label for="gW">ширина, м</label><input id="gW" type="number" step="0.1" min="0.5" max="50" inputmode="decimal"></div>
+    <div><label for="gH">высота, м</label><input id="gH" type="number" step="0.1" min="0.5" max="10" inputmode="decimal"></div>
+    <div><label for="gD">труба Ø, мм</label><input id="gD" type="number" step="5" min="20" max="500" inputmode="numeric"></div>
+  </div>
+  <p class="mut" id="dimNote" style="font-size:14px"></p>
   <p class="mut" style="font-size:14px">20 декабря 2026 пол подвала застелен плёнкой, поэтому выводы по подвалу считаются с этого дня. После новых изменений (утепление, вентилятор) поставьте дату изменения.</p>
   <div class="row"><button id="wet">🚗 Машина заехала мокрой</button></div>
   <p class="mut" id="wetNote" style="font-size:14px"></p>
@@ -218,10 +230,10 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
   <p>Подвал и гараж изолированы друг от друга и считаются отдельно, каждый по своему датчику. Если показаний гаража нет или им больше суток, совет для гаража строится только по погоде.</p>
   <p>Чем больше замеров с известным положением затворов, тем точнее приложение узнаёт, сколько влаги даёт пол и стены и насколько сушит каждое положение.</p>
   <p>Погода: Open-Meteo, почасовые данные за 7 прошедших дней и прогноз до 16 дней. Показания вводятся вручную. Всё считается на телефоне, без ИИ.</p>
-  <p class="mut" style="font-size:14px">Подвал 3,8 × 6 м, высота 1,5 м, пол песок под плёнкой. Затворы Ø100: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
+  <p class="mut" style="font-size:14px">Пол подвала — песок под плёнкой. Затворы: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
 </details>
 
-<footer>Версия от 22 декабря 2026 (4)</footer>
+<footer>Версия от 22 декабря 2026 (5)</footer>
 </div>
 
 <script>
@@ -246,8 +258,8 @@ const okT=t=>t!=null&&t>-60&&t<60,okR=r=>r!=null&&r>0&&r<=100;
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 
 /* ---------- хранение в телефоне ---------- */
-const S={readings:[],greadings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:65,minT:3,wetUntil:0,wxAt:0,away:1,since:'2026-12-20'}}; // since: 20.12.2026 пол застелен плёнкой
-const R={b:{name:'Подвал',key:'readings',k1:'b1',k2:'b2',vol:34,word:'подвала'},g:{name:'Гараж',key:'greadings',k1:'g4',k2:'g5',vol:57,word:'гаража'}};
+const S={readings:[],greadings:[],outdoor:[],dampers:[],cfg:{city:'',lat:null,lon:null,place:'',target:65,minT:3,wetUntil:0,wxAt:0,away:1,since:'2026-12-20',bL:6,bW:3.8,bH:1.5,bD:100,gL:6,gW:3.8,gH:2.5,gD:100}}; // since: 20.12.2026 пол застелен плёнкой
+const R={b:{name:'Подвал',key:'readings',k1:'b1',k2:'b2',get vol(){const c=S.cfg;return c.bL*c.bW*c.bH},get dia(){return S.cfg.bD},word:'подвала'},g:{name:'Гараж',key:'greadings',k1:'g4',k2:'g5',get vol(){const c=S.cfg;return c.gL*c.gW*c.gH},get dia(){return S.cfg.gD},word:'гаража'}};
 const DN={b1:['1','Приток подвала'],b2:['2','Вытяжка подвала'],g4:['4','Приток гаража'],g5:['5','Вытяжка гаража']};
 const sinceTs=()=>{const t=parse((S.cfg.since||'')+'T00:00');return isFinite(t)?t:0};
 let rec=null,awayRes=null,dirty=false,room='b';
@@ -345,9 +357,9 @@ function recAt(ts,o){
   return r;
 }
 /* поток по истории: k — сколько раз в сутки меняется воздух при 100% (из подбора модели), поток линейно зависит от открытия */
-const PIPE=Math.PI*0.05*0.05; // сечение трубы Ø100, м²
+const PIPE=rm=>Math.PI*(R[rm].dia/2000)**2; // сечение трубы, м²
 function flowAt(rm,L){const m=S.models?.[rm];if(!m?.ok||!L)return null;
-  const ach=m.k*L/100,q=ach*R[rm].vol/24;return{q,v:q/3600/PIPE,hrs:24/ach,ach}}
+  const ach=m.k*L/100,q=ach*R[rm].vol/24;return{q,v:q/3600/PIPE(rm),hrs:24/ach,ach}}
 const hrsTxt=h=>h<1?Math.round(h*60)+' мин':h<48?fmt(h,h<10?1:0)+' ч':fmt(h/24,0)+' сут';
 function flowLine(rm,L){const f=flowAt(rm,L);
   if(f)return `Поток ~${fmt(f.q,f.q<10?1:0)} м³/ч, воздух ${R[rm].word} меняется за ~${hrsTxt(f.hrs)}.`;
@@ -424,7 +436,7 @@ function renderNums(b,g,o){
   $('delta').textContent=[tx('Гараж',g),tx('Подвал',b)].filter(Boolean).join(' ')||'Сравнение с улицей появится, когда будут показания и погода.';
   const ok=['g','b'].filter(rm=>S.models?.[rm]?.ok);
   $('flows').innerHTML=(ok.length?`<div class="scroll"><table><thead><tr><th>Открытие</th>${ok.map(rm=>`<th>${R[rm].name}</th>`).join('')}</tr></thead><tbody>${LV.slice().reverse().map(L=>`<tr><td><b>${L}%</b></td>${ok.map(rm=>{const f=flowAt(rm,L);return `<td>~${fmt(f.q,f.q<10?1:0)} м³/ч<div class="mut" style="font-size:12px">${fmt(f.v,2)} м/с в трубе · обмен за ${hrsTxt(f.hrs)}</div></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'')+
-  `<p class="mut" style="font-size:14px">${['g','b'].filter(rm=>!S.models?.[rm]?.ok).map(rm=>`${R[rm].name}: поток посчитается, когда наберётся 10 пар замеров (сейчас ${Math.min(S.models?.[rm]?.n||0,10)}).`).join(' ')} Поток считается по тому, как быстро влажность внутри выравнивается с уличной при разных положениях затворов. Это средний реальный воздухообмен за всё время замеров: с учётом тяги, ветра и щелей. В тихую тёплую погоду поток меньше, в мороз и ветер больше. Объём подвала 34 м³, гаража — около 57 м³ при высоте около 2,5 м. Скорость указана для одной трубы Ø100.</p>`;
+  `<p class="mut" style="font-size:14px">${['g','b'].filter(rm=>!S.models?.[rm]?.ok).map(rm=>`${R[rm].name}: поток посчитается, когда наберётся 10 пар замеров (сейчас ${Math.min(S.models?.[rm]?.n||0,10)}).`).join(' ')} Поток считается по тому, как быстро влажность внутри выравнивается с уличной при разных положениях затворов. Это средний реальный воздухообмен за всё время замеров: с учётом тяги, ветра и щелей. В тихую тёплую погоду поток меньше, в мороз и ветер больше. Объём подвала ${fmt(R.b.vol,0)} м³, гаража — ${fmt(R.g.vol,0)} м³ (меняется в «Настройках»). Скорость указана для одной трубы: в подвале Ø${R.b.dia}, в гараже Ø${R.g.dia} мм.</p>`;
 }
 function renderDampers(){
   const c=S.dampers.at(-1),keep=dirty?Object.fromEntries(Object.keys(DN).map(k=>[k,$('s_'+k)?.value])):null;
@@ -657,7 +669,11 @@ $('imp').addEventListener('change',async e=>{
 new ResizeObserver(()=>drawHist()).observe($('hist'));
 
 /* ---------- запуск ---------- */
-function fillCfg(){$('away').value=S.cfg.away||1;$('city').value=S.cfg.city||'';$('target').value=S.cfg.target;$('minT').value=S.cfg.minT;$('since').value=S.cfg.since||''}
+function fillCfg(){$('away').value=S.cfg.away||1;$('city').value=S.cfg.city||'';$('target').value=S.cfg.target;$('minT').value=S.cfg.minT;$('since').value=S.cfg.since||'';for(const k of DIMS)$(k).value=S.cfg[k];dimNote()}
+const DIMS=['bL','bW','bH','bD','gL','gW','gH','gD'];
+function dimNote(){$('dimNote').textContent=`Объём подвала ${fmt(R.b.vol,1)} м³, гаража ${fmt(R.g.vol,1)} м³. Размеры нужны для расчёта потока (м³/ч) и количества влаги, диаметр — для скорости воздуха в трубе. Если поменяли трубы на другой диаметр, поставьте выше дату изменения в поле «Выводы по подвалу считать с даты».`}
+for(const k of DIMS)$(k).addEventListener('change',()=>{const d=k.endsWith('D'),v=num($(k).value),lim=d?[20,500]:k.endsWith('H')?[0.5,10]:[0.5,50];
+  S.cfg[k]=v==null?S.cfg[k]:Math.min(lim[1],Math.max(lim[0],d?Math.round(v):Math.round(v*10)/10));$(k).value=S.cfg[k];save('cfg');dimNote();render()});
 for(const c of ['readings','greadings','outdoor','dampers'])S[c]=sortA(load(c)||[]);
 S.cfg={...S.cfg,...(load('cfg')||{})};
 $('mdt').value=lstr(Date.now());
@@ -667,7 +683,7 @@ if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
 setInterval(()=>{if(!document.hidden)render()},5*60e3);
 try{navigator.storage?.persist?.()}catch(_){}
 /* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
-const VER='2026-12-22d';
+const VER='2026-12-22e';
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
