@@ -119,6 +119,7 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
 <div class="card scene-card"><svg id="scene" viewBox="0 0 360 336" role="img" aria-label="Разрез: гараж над подвалом, затворы и влажность"></svg></div>
 
 <h2 style="margin-top:18px">Что сделать с затворами</h2>
+<p class="mut" style="font-size:14px;margin-top:0">Одно положение на сутки: гараж и подвал переставляют не чаще раза в 24 часа.</p>
 <div class="acts" id="acts"></div>
 <div class="row"><button class="primary wide" id="done">Выставил так — сохранить</button></div>
 <p class="status" id="status" role="status"></p>
@@ -140,8 +141,8 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
 
 <details class="more" id="planBox">
   <summary><span class="ic">📅</span>План на 3 дня</summary>
-  <p class="mut" style="font-size:14px;margin-top:0">Первый столбец — сейчас, он совпадает с советом выше. Дальше — как менять затворы через каждые 3 часа по прогнозу погоды: ночью мороз и влажность другие, поэтому и совет другой.</p>
-  <div class="scroll"><div class="plan" id="plan"></div></div>
+  <p class="mut" style="font-size:14px;margin-top:0">Первый столбец — сейчас, он совпадает с советом выше. Дальше — по одному положению на сутки по прогнозу погоды. Под каждым написано, с какого времени его ставить. Новые замеры уточнят план.</p>
+  <div class="scroll" id="plan"></div>
   <div class="legend"><span><i style="background:var(--l100)"></i>100%</span><span><i style="background:var(--l50)"></i>50%</span><span><i style="background:var(--l25)"></i>25%</span><span><i style="background:var(--l5)"></i>5% — прикрыть</span></div>
 </details>
 
@@ -239,13 +240,14 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
 <details class="more">
   <summary><span class="ic">❔</span>Как это считается</summary>
   <p>Приложение сравнивает, сколько воды в воздухе внутри и на улице (абсолютная влажность, г/м³), и точку росы. Если уличный воздух суше и не выпадет росой на холодных стенах, затворы открываются. Иначе их прикрывают до 5%. Полностью их не закрывают никогда.</p>
+  <p>Затворы каждого помещения переставляют не чаще раза в сутки. Поэтому приложение берёт прогноз на 24 часа вперёд и выбирает одно положение на все сутки по средней погоде. Если хотя бы час возможна роса на стенах, открытие не больше 25%, если 6 часов и больше — 5%. Сутки считаются от последней сохранённой перестановки.</p>
   <p>Подвал и гараж изолированы друг от друга и считаются отдельно, каждый по своему датчику. Если показаний гаража нет или им больше суток, совет для гаража строится только по погоде.</p>
   <p>Чем больше замеров с известным положением затворов, тем точнее приложение узнаёт, сколько влаги даёт пол и стены и насколько сушит каждое положение.</p>
   <p>Погода: Open-Meteo, почасовые данные за 7 прошедших дней и прогноз до 16 дней. Показания вводятся вручную. Всё считается на телефоне, без ИИ.</p>
   <p class="mut" style="font-size:14px">Пол подвала — песок под плёнкой. Затворы: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
 </details>
 
-<footer>Версия от 22 декабря 2026 (6)</footer>
+<footer>Версия от 24 декабря 2026</footer>
 </div>
 
 <script>
@@ -328,19 +330,19 @@ function fit(rm){
   return{n,p,k:best.k,s:best.s,ok};
 }
 /* совет по показаниям датчика помещения */
-function decide(rm,b,o){
+function decide(rm,b,o,ts=Date.now()){
   const c=S.cfg,ahB=AH(b.t,b.rh),ahO=AH(o.t,o.rh),d=ahB-ahO,dewO=DEW(o.t,o.rh),w=rm==='b'?'подвала':'гаража',bs=rm==='b';
   const up=l=>LV[Math.min(3,LV.indexOf(l)+1)];
   if(bs&&b.t<c.minT&&o.t<b.t)return{l:5,risk:1,why:`подвал остыл до ${fmt(b.t)}°, а на улице холоднее, поэтому сохраняем тепло`};
   if(dewO>=b.t-1)return{l:5,risk:1,why:`точка росы уличного воздуха ${fmt(dewO)}° почти равна температуре ${w} (${fmt(b.t)}°): такой воздух оставит конденсат на стенах`};
-  if(d<=0.3){if(!bs&&c.wetUntil>Date.now())return{l:50,why:'машина заехала мокрой: на улице воздух не суше, но влагу от машины нужно выводить'};
+  if(d<=0.3){if(!bs&&c.wetUntil>ts)return{l:50,why:'машина заехала мокрой: на улице воздух не суше, но влагу от машины нужно выводить'};
     return{l:5,why:`уличный воздух не суше, чем в ${bs?'подвале':'гараже'} (${fmt(ahO)} против ${fmt(ahB)} г/м³)`}}
   let l=d>=3?100:d>=1.5?50:d>=0.5?25:5,why=`на улице воздух суше на ${fmt(d)} г/м³`;
   const m=S.models?.[rm];
   if(m?.ok&&m.s>0&&b.rh>c.target-5){const need=LV.find(v=>v>=m.s/(m.k*d)*100)||100;if(need>l){l=need;why+='; по истории это минимум, чтобы перекрыть приток влаги'}}
   if(b.rh>c.target+10&&l<100){l=up(l);why+='; влажность выше цели, поэтому открываем сильнее'}
   else if(b.rh<c.target-5&&l>25){l=25;why+=`; в ${bs?'подвале':'гараже'} уже сухо, хватит поддерживающего режима`}
-  if(!bs&&c.wetUntil>Date.now()&&l<100){l=up(l);why+='; машина заехала мокрой'}
+  if(!bs&&c.wetUntil>ts&&l<100){l=up(l);why+='; машина заехала мокрой'}
   if(o.t<(bs?-20:-25)){l=5;why+='; сильный мороз, поэтому проток минимальный'}
   else if(o.t<(bs?-10:-15)&&l>25){l=25;why+='; мороз, поэтому ограничиваем проток'}
   if(bs&&b.t<c.minT+1&&o.t<b.t&&l>25){l=25;why+='; подвал близок к минимальной температуре'}
@@ -362,10 +364,34 @@ const lastB=()=>S.readings.at(-1)||null,lastG=()=>S.greadings.at(-1)||null;
 const freshG=()=>{const g=lastG();return g&&Date.now()-g.ts<=24*H?g:null};
 /* оценка гаража на другой момент: вода в воздухе та же, температура идёт за улицей */
 function gEst(g,ts){const a=garageT(g.ts),b=garageT(ts),t=g.t+(a!=null&&b!=null?(b-a)*0.7:0);return{t,rh:Math.min(100,RHat(AH(g.t,g.rh),t)),ts}}
-function recAt(ts,o){
-  const r={},b=lastB(),g=freshG();
-  if(b){const x=decide('b',b,o);r.b1=r.b2=x}
-  const y=g?decide('g',gEst(g,ts),o):garageWx(o,ts);r.g4=r.g5=y;
+/* Правило: затворы помещения переставляют не чаще раза в сутки, поэтому совет — одно положение на 24 часа.
+   Вынос влаги за сутки зависит от средней воды в уличном воздухе, поэтому берём средние за сутки, а часы с риском росы считаем отдельно. */
+function dayOut(ts){
+  const F=S.outdoor.filter(p=>p.ts>=ts-H/2&&p.ts<ts+D);if(F.length<12)return null;
+  const av=f=>F.reduce((s,p)=>s+f(p),0)/F.length,t=av(p=>p.t);
+  return{t,rh:Math.min(100,RHat(av(p=>AH(p.t,p.rh)),t)),ts,F};
+}
+function dayRec(rm,ts){
+  const o=dayOut(ts)||outAt(ts);if(!o)return null;
+  const mid=ts+12*H,b=lastB(),g=freshG();let x,dewy;
+  if(rm==='b'){if(!b)return null;x=decide('b',b,o,ts);dewy=p=>DEW(p.t,p.rh)>=b.t-1}
+  else if(g){x=decide('g',gEst(g,mid),o,ts);dewy=p=>DEW(p.t,p.rh)>=gEst(g,p.ts).t-1}
+  else{x=garageWx(o,mid);dewy=p=>{const T=garageT(p.ts);return T!=null&&DEW(p.t,p.rh)>=T&&p.t>T+2&&p.t>-2}}
+  if(o.F&&!x.risk){const n=o.F.filter(dewy).length,lim=n>=6&&!x.wx?5:n?25:100;
+    if(x.l>lim){x.l=lim;x.why+=`; но ${n} ч за эти сутки возможна роса на стенах, поэтому держим ${lim}%`}}
+  return x;
+}
+/* когда помещение переставляли в последний раз: повторное сохранение того же положения не считается */
+function lastChange(rm){
+  const a=S.dampers,k=[R[rm].k1,R[rm].k2];
+  for(let i=a.length-1;i>0;i--)if(k.some(q=>a[i][q]!==a[i-1][q]))return a[i].ts;
+  return a[0]?.ts??null;
+}
+const nextAt=rm=>{const t=lastChange(rm);return t!=null&&t+D>Date.now()?t+D:null};
+function recNow(){
+  const r={},now=Date.now(),cur=S.dampers.at(-1);
+  for(const rm of ['b','g']){const x=dayRec(rm,now);if(!x)continue;const at=nextAt(rm);
+    for(const k of [R[rm].k1,R[rm].k2])r[k]=at&&cur?.[k]!=null?{l:cur[k],lock:at,wx:x.wx,why:'сутки после перестановки ещё не прошли, оставьте как есть'}:x}
   return r;
 }
 /* поток по истории: k — сколько раз в сутки меняется воздух при 100% (из подбора модели), поток линейно зависит от открытия */
@@ -418,10 +444,11 @@ function aperture(l){const rr=l?6+18*Math.sqrt(l/100):0;
 function renderActs(cur,o){
   const one=rm=>{const k1=R[rm].k1,k2=R[rm].k2,r=rec?.[k1],l=r?.l,c1=cur?.[k1],c2=cur?.[k2],ch=l!=null&&c1!=null&&(c1!==l||c2!==l);
     const cls=l==null?'na':c1==null?'new':ch?'go':'';
-    const stt=l==null?'':c1==null?'<div class="as new">Положение ещё не отмечено</div>':ch?`<div class="as go">Сейчас ${c1===c2?c1+'%':c1+'% и '+c2+'%'} — переставьте</div>`:'<div class="as ok">✓ Уже стоит так</div>';
+    const nx=r?.lock?dayRec(rm,r.lock):null;
+    const stt=r?.lock?`<div class="as ok">Следующая перестановка — с ${when(r.lock)}${nx?nx.l===c1&&nx.l===c2?': скорее всего, менять не понадобится':`: ожидается ${nx.l}%`:''}</div>`:l==null?'':c1==null?'<div class="as new">Положение ещё не отмечено</div>':ch?`<div class="as go">Сейчас ${c1===c2?c1+'%':c1+'% и '+c2+'%'} — переставьте</div>`:'<div class="as ok">✓ Уже стоит так</div>';
     const note=rm==='g'&&r?.wx?`<div class="aw" style="margin-top:4px">Совет только по погоде: ${lastG()?'показаниям гаража больше суток':'датчик гаража ещё не вносили'}.</div>`:'';
     return `<div class="act ${cls}">${aperture(l)}<div><div class="an">${R[rm].name} · затворы ${DN[k1][0]} и ${DN[k2][0]}</div>
-      <div class="av">${l!=null?`${l}% <span>${verb(l)}</span>`:'—'}</div>
+      <div class="av">${r?.lock?`${c1===c2?c1+'%':c1+'% и '+c2+'%'} <span>не трогать</span>`:l!=null?`${l}% <span>${verb(l)}</span>`:'—'}</div>
       <div class="aw">${r?esc(cap(r.why))+'.':o?'Внесите показания датчика подвала, и здесь появится совет.':'Укажите место в настройках, чтобы загрузить погоду.'}</div>${note}${l!=null?`<div class="aw" style="margin-top:4px">💨 ${flowLine(rm,l)}</div>`:''}${stt}</div></div>`};
   $('acts').innerHTML=one('g')+one('b');
   $('done').disabled=!rec;
@@ -432,7 +459,7 @@ function renderVerdict(b,o,cur){
   else{const ks=Object.keys(rec||{}),ch=cur&&ks.some(k=>cur[k]!==rec[k].l);
     if(!cur)h='Выставьте затворы, как показано ниже<small>и нажмите «Выставил так — сохранить».</small>';
     else if(ch){cls='go';h='Переставьте затворы<small>Подсказки ниже, затвор с красной обводкой на схеме нужно переставить.</small>'}
-    else{cls='ok';h='Всё в порядке<small>Затворы стоят как нужно.'+(b?'':' Для подвала внесите показания датчика.')+'</small>'}}
+    else{cls='ok';h='Всё в порядке<small>Затворы стоят как нужно, сейчас их трогать не надо.'+(b?'':' Для подвала внесите показания датчика.')+'</small>'}}
   v.className='card verdict '+cls;t.innerHTML=h;
 }
 function renderEntry(){
@@ -457,14 +484,12 @@ function renderDampers(){
   for(const k of Object.keys(DN))$('s_'+k).value=keep?.[k]??String(c?.[k]??(rec?.[k]?.l||100));
 }
 function renderPlan(){
-  const now=Date.now(),F=S.outdoor.filter(p=>p.ts>now+H&&p.ts<=now+72*H&&new Date(p.ts).getHours()%3===0);
-  if(!F.length||!rec){$('plan').innerHTML='<p class="mut">Чтобы составить план, нужна погода.</p>';return}
-  const bx=x=>x?`<div class="bx"><i style="height:${Math.max(x.l,8)}%;background:${COL[x.l]}"></i></div>`:'<div class="bx"></div>';
-  // первый столбец — «сейчас»: ровно то же, что в карточках советов
-  const cols=`<div class="col" style="flex-basis:34px" title="Сейчас · гараж ${rec.g4.l}%${rec.b1?' · подвал '+rec.b1.l+'%':''}">${bx(rec.g4)}${bx(rec.b1)}<span style="font-weight:700;color:var(--ink)">сейч.</span></div>`+F.map(p=>{const r=recAt(p.ts,p),d=new Date(p.ts),h=d.getHours(),nd=h===0;
-    const lbl=nd?d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):h%6===0?pad(h):'';
-    return `<div class="col${nd?' day':''}" title="${when(p.ts)}: ${fmt(p.t)}°, ${fmt(p.rh,0)}% · гараж ${r.g4.l}%${r.b1?' · подвал '+r.b1.l+'%':''}">${bx(r.g4)}${bx(r.b1)}<span>${lbl}</span></div>`}).join('');
-  $('plan').innerHTML=`<div class="rowlbl"><div>Гараж 4·5</div><div>Подвал 1·2</div></div>`+cols;
+  if(!rec||!rec.g4){$('plan').innerHTML='<p class="mut">Чтобы составить план, нужна погода.</p>';return}
+  const now=Date.now(),cell=(l,prev,lbl)=>`<td style="text-align:center;padding:8px 2px">${l==null?'—':`<i style="display:block;width:26px;height:26px;border-radius:7px;margin:0 auto 4px;background:${COL[l]}"></i><b>${l}%</b>`}<div class="mut" style="font-size:12px">${lbl}${prev!=null&&l===prev?'<br>так же':''}</div></td>`;
+  const row=rm=>{const r=rec[R[rm].k1];if(!r)return'';let t=r.lock||now+D,prev=r.l,out=cell(r.l,null,'сейчас');
+    for(let i=0;i<3;i++,t+=D){const x=dayRec(rm,t);out+=cell(x?.l,prev,when(t));if(x)prev=x.l}
+    return `<tr><th style="padding:8px 2px;font-size:13px">${R[rm].name}</th>${out}</tr>`};
+  $('plan').innerHTML=`<table style="table-layout:fixed;width:100%"><tbody>${row('g')}${row('b')}</tbody></table>`;
 }
 /* срок отсутствия: моделируем влажность по прогнозу для каждого положения и берём лучшее */
 /* Моделируем влажность помещения на весь срок для каждого положения затворов и выбираем лучшее.
@@ -534,7 +559,7 @@ function renderAway(){
   o.innerHTML=status+`<div class="acts" style="margin-top:12px">
     <div class="act">${aperture(gl)}<div><div class="an">Гараж · затворы 4 и 5</div><div class="av">${gl}% <span>${verb(gl)}</span></div><div class="aw">${a.g?line('Влажность гаража',a.g):'Посчитано только по погоде: нет свежих показаний гаража.'}</div>${a.g?months(a.g):''}</div></div>
     ${a.b?`<div class="act">${aperture(a.b.best.L)}<div><div class="an">Подвал · затворы 1 и 2</div><div class="av">${a.b.best.L}% <span>${verb(a.b.best.L)}</span></div><div class="aw">${line('Влажность подвала',a.b)}</div>${months(a.b)}</div></div>`:'<p class="mut">Для подвала нужны показания датчика.</p>'}</div>
-  <p class="mut" style="font-size:14px">На ${days} ${dn(days)}, до ${new Date(a.end).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}. ${a.nClim?`До ${new Date(a.fEnd).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} — по прогнозу погоды, дальше — по средней погоде этих дат за 5 прошлых лет. Реальная погода будет колебаться: оттепели и сырые дни случаются чаще, чем видно по средним. `:a.short?`Прогноз есть только до ${when(a.end)}. `:''}${(a.b?.guess||a.g?.guess)?'Пока данных мало, расчёт приблизительный и уточнится со временем. ':''}Температура подвала меняется медленно вслед за погодой, гаража — быстрее; приложение это учитывает приблизительно. Выбор взвешивает часы выше цели, риск конденсата (важнее всего) и выстуживание подвала морозным воздухом.</p>`;
+  ${['g','b'].filter(nextAt).map(rm=>`<p class="mut" style="font-size:14px">${R[rm].name}: сутки после последней перестановки закончатся ${when(nextAt(rm))}.</p>`).join('')}<p class="mut" style="font-size:14px">На ${days} ${dn(days)}, до ${new Date(a.end).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}. ${a.nClim?`До ${new Date(a.fEnd).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} — по прогнозу погоды, дальше — по средней погоде этих дат за 5 прошлых лет. Реальная погода будет колебаться: оттепели и сырые дни случаются чаще, чем видно по средним. `:a.short?`Прогноз есть только до ${when(a.end)}. `:''}${(a.b?.guess||a.g?.guess)?'Пока данных мало, расчёт приблизительный и уточнится со временем. ':''}Температура подвала меняется медленно вслед за погодой, гаража — быстрее; приложение это учитывает приблизительно. Выбор взвешивает часы выше цели, риск конденсата (важнее всего) и выстуживание подвала морозным воздухом.</p>`;
   $('climRetry')?.addEventListener('click',()=>{climErr='';renderAway()});
 }
 function drawHist(){
@@ -599,11 +624,11 @@ function renderLog(){
 function render(){
   S.models={b:fit('b'),g:fit('g')};
   const b=lastB(),g=lastG(),now=Date.now(),o=outAt(now),cur=S.dampers.at(-1);
-  rec=o?recAt(now,o):null;
+  rec=o?recNow():null;
   renderScene(b,g,o,cur);renderActs(cur,o);renderVerdict(b,o,cur);renderEntry();renderNums(b,g,o);renderDampers();renderPlan();renderAway();drawHist();renderFacts();renderLog();
   $('sub').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+(S.cfg.wxAt?' · погода '+ago(S.cfg.wxAt):'');
   $('place').textContent=S.cfg.lat!=null?`Погода для: ${S.cfg.place||'выбранного места'} (${fmt(S.cfg.lat,2)}, ${fmt(S.cfg.lon,2)})`:'Место не выбрано.';
-  $('wetNote').textContent=S.cfg.wetUntil>now?`Режим «мокрая машина» до ${when(S.cfg.wetUntil)}.`:'Нажмите, если машина заехала в снегу или мокрая: гараж 12 часов будет проветриваться сильнее.';
+  $('wetNote').textContent=S.cfg.wetUntil>now?`Режим «мокрая машина» до ${when(S.cfg.wetUntil)}.`:'Нажмите, если машина заехала в снегу или мокрая: в ближайшие сутки гаражу будет нужно больше проветривания.';
 }
 
 /* ---------- погода: Open-Meteo ---------- */
@@ -664,7 +689,7 @@ $('awaySet').addEventListener('click',()=>{if(!awayRes){status('Для расч�
   if(awayRes.b)$('s_b1').value=$('s_b2').value=String(awayRes.b.best.L);
   $('s_g4').value=$('s_g5').value=String(awayRes.g?awayRes.g.best.L:awayRes.gl);
   $('dBox').open=true;$('dtab').scrollIntoView({behavior:'smooth',block:'center'});status('Положения выставлены. Переставьте затворы и нажмите «Сохранить положение».')});
-$('wet').addEventListener('click',()=>{S.cfg.wetUntil=Date.now()+12*H;save('cfg');render();status('Гараж 12 часов будет проветриваться сильнее.')});
+$('wet').addEventListener('click',()=>{S.cfg.wetUntil=Date.now()+D;save('cfg');render();status(rec?.g4?.lock?`Учту при следующей перестановке гаража, с ${when(rec.g4.lock)}, если машина ещё будет мокрой.`:'Совет для гаража на эти сутки пересчитан: машина мокрая.')});
 $('range').addEventListener('change',drawHist);
 $('histBox').addEventListener('toggle',e=>{if(e.target.open)drawHist()});
 $('exp').addEventListener('click',()=>{
@@ -696,7 +721,7 @@ if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
 setInterval(()=>{if(!document.hidden)render()},5*60e3);
 try{navigator.storage?.persist?.()}catch(_){}
 /* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
-const VER='2026-12-22f';
+const VER='2026-12-24a';
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
