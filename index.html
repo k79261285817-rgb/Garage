@@ -247,7 +247,7 @@ footer{padding:8px 0 40px;font-size:12px;color:var(--mut);text-align:center}
   <p class="mut" style="font-size:14px">Пол подвала — песок под плёнкой. Затворы: 1 — приток в 200 мм от пола, 2 — вытяжка в 1450 мм, 4 — приток гаража у ворот, 5 — вытяжка гаража в дальнем углу.</p>
 </details>
 
-<footer>Версия от 24 декабря 2026</footer>
+<footer>Версия от 24 декабря 2026 (2)</footer>
 </div>
 
 <script>
@@ -293,25 +293,48 @@ function outAt(ms){
   return n&&Math.abs(n.ts-ms)<=3*H?n:null;
 }
 function dampAt(ms){let r=null;for(const d of S.dampers){if(d.ts<=ms)r=d;else break}return r}
-/* пары замеров 3–36 ч при неизменных затворах → (проветривание, изменение воды в воздухе) */
+/* пары замеров через 3–72 ч. Перестановки внутри пары учитываются по времени: каждый шаг считается со своим открытием.
+   out.why — сколько замеров не дали пары и почему (показываем пользователю). */
+const PMIN=3*H,PMAX=72*H;
 function segments(rm){
-  const t0=rm==='b'?sinceTs():0,r=S[R[rm].key].filter(x=>x.ts>=t0),out=[];let i=0;
+  const t0=rm==='b'?sinceTs():0,all=S[R[rm].key],r=all.filter(x=>x.ts>=t0),out=[],{k1,k2}=R[rm],O=S.outdoor;
+  const why=out.why={all:all.length,old:all.length-r.length,near:0,gap:0,damp:0,wx:0};
+  const opOf=d=>d&&d[k1]!=null&&d[k2]!=null?Math.min(d[k1],d[k2]):null;let i=0;
   while(i<r.length-1){
-    const a=r[i];let j=i+1;while(j<r.length&&r[j].ts<a.ts+3*H)j++;
-    if(j>=r.length)break;const b=r[j];
-    if(b.ts-a.ts<=36*H){const o=outAt((a.ts+b.ts)/2),dp=dampAt(a.ts);
-      if(o&&dp&&dampAt(b.ts)===dp&&dp[R[rm].k1]!=null){const ahA=AH(a.t,a.rh),ahB=AH(b.t,b.rh),op=Math.min(dp[R[rm].k1],dp[R[rm].k2]);
-        const O=S.outdoor;let lo=0,hi=O.length;while(lo<hi){const md=(lo+hi)>>1;if(O[md].ts<a.ts)lo=md+1;else hi=md}
-        // погода по шагам внутри интервала: [длительность шага в сутках, вода в уличном воздухе]
-        const st=[];let pt=a.ts;
-        for(let q=lo;q<O.length&&O[q].ts<b.ts;q++){if(O[q].ts>pt){st.push([(O[q].ts-pt)/D,AH(O[q].t,O[q].rh)]);pt=O[q].ts}}
-        const lastO=outAt(b.ts)||o;st.push([(b.ts-pt)/D,AH(lastO.t,lastO.rh)]);
-        const dt=(b.ts-a.ts)/D;
-        out.push({op,ahA,ahB,st,dt,y:(ahB-ahA)/dt,dew:DEW(o.t,o.rh)>=(a.t+b.t)/2-1})}}
-    i=j;
+    const a=r[i];let j=i+1;while(j<r.length&&r[j].ts<a.ts+PMIN)j++;
+    why.near+=j-i-1;
+    if(j>=r.length)break;const b=r[j];i=j;
+    if(b.ts-a.ts>PMAX){why.gap++;continue}
+    if(opOf(dampAt(a.ts))==null){why.damp++;continue}
+    // границы шагов: часы погоды и моменты перестановок
+    let lo=0,hi=O.length;while(lo<hi){const md=(lo+hi)>>1;if(O[md].ts<=a.ts)lo=md+1;else hi=md}
+    const cuts=[];for(let q=lo;q<O.length&&O[q].ts<b.ts;q++)cuts.push(O[q].ts);
+    for(const d of S.dampers)if(d.ts>a.ts&&d.ts<b.ts)cuts.push(d.ts);
+    cuts.push(b.ts);cuts.sort((x,y)=>x-y);
+    // шаг: [длительность в сутках, вода в уличном воздухе, открытие %]
+    const st=[],by={};let pt=a.ts,op=opOf(dampAt(a.ts)),bad=0;
+    for(const c of cuts){if(c>pt){const w=outAt((pt+c)/2);if(!w){bad=1;break}
+        const dd=(c-pt)/D;st.push([dd,AH(w.t,w.rh),op]);by[op]=(by[op]||0)+dd;pt=c}
+      op=opOf(dampAt(c))??op}
+    const o=outAt((a.ts+b.ts)/2);if(bad||!o){why.wx++;continue}
+    const ahA=AH(a.t,a.rh),ahB=AH(b.t,b.rh),dt=(b.ts-a.ts)/D,main=Object.keys(by).find(l=>by[l]>=0.8*dt);
+    // op — положение, в котором прошло не меньше 80% времени; иначе null (пара идёт в расчёт потока, но не в сравнение положений)
+    out.push({op:main!=null?+main:null,ahA,ahB,st,dt,y:(ahB-ahA)/dt,dew:DEW(o.t,o.rh)>=(a.t+b.t)/2-1});
   }
   return out;
 }
+/* понятное объяснение, почему пар меньше, чем замеров */
+function pairNote(rm){
+  const m=S.models[rm],w=m?.p?.why;if(!w)return'';
+  const x=[];
+  if(w.old)x.push(`${w.old} — раньше даты, с которой считаются выводы`);
+  if(w.near)x.push(`${w.near} — меньше чем через 3 часа после предыдущего`);
+  if(w.gap)x.push(`${w.gap} — перерыв больше 3 суток`);
+  if(w.damp)x.push(`${w.damp} — до первого сохранения положения затворов`);
+  if(w.wx)x.push(`${w.wx} — нет погоды за это время`);
+  return `Внесено замеров: ${w.all}, получилось пар: ${m.n}.`+(x.length?` Не засчитано: ${x.join('; ')}.`:'')+(m.n>=10&&!m.ok?' Пар достаточно, но влажность менялась слишком ровно, поток пока не определяется. Помогут замеры при другой погоде и другом положении затворов.':'');
+}
+const needTxt=rm=>{const n=S.models?.[rm]?.n||0;return n>=10?'замеров достаточно, но поток по ним пока не определяется, нужны замеры при другой погоде':`поток посчитается, когда наберётся 10 пар замеров (сейчас ${n})`};
 /* Модель: dA/dt = k·(откр.)·(Aул − A) + s. Решение за интервал точное (экспонента),
    поэтому длинные промежутки между замерами не занижают поток.
    k — сколько раз в сутки меняется воздух при 100%, s — приток влаги, г/м³ в сутки.
@@ -320,8 +343,8 @@ function fit(rm){
   const p=segments(rm),n=p.length;if(n<10)return{n,p};
   let best=null;
   for(let i=0;i<=120;i++){const k=0.05*Math.pow(10,i/40); // 0,05 … 50 раз в сутки
-    let suu=0,sur=0;const row=p.map(v=>{const kk=k*v.op/100;let base=v.ahA,u=0; // точное решение по шагам погоды; base — без притока влаги, u — вклад единичного притока
-      for(const [d,ao] of v.st){const e=Math.exp(-kk*d);base=ao+(base-ao)*e;u=u*e+(kk>1e-6?(1-e)/kk:d)}
+    let suu=0,sur=0;const row=p.map(v=>{let base=v.ahA,u=0; // точное решение по шагам погоды; base — без притока влаги, u — вклад единичного притока
+      for(const [d,ao,op] of v.st){const kk=k*op/100,e=Math.exp(-kk*d);base=ao+(base-ao)*e;u=u*e+(kk>1e-6?(1-e)/kk:d)}
       return{base,u,y:v.ahB}});
     for(const r of row){suu+=r.u*r.u;sur+=r.u*(r.y-r.base)}
     const s=suu>0?sur/suu:0;let sse=0;for(const r of row)sse+=(r.y-r.base-s*r.u)**2;
@@ -401,7 +424,7 @@ function flowAt(rm,L){const m=S.models?.[rm];if(!m?.ok||!L)return null;
 const hrsTxt=h=>h<1?Math.round(h*60)+' мин':h<48?fmt(h,h<10?1:0)+' ч':fmt(h/24,0)+' сут';
 function flowLine(rm,L){const f=flowAt(rm,L);
   if(f)return `Поток ~${fmt(f.q,f.q<10?1:0)} м³/ч, воздух ${R[rm].word} меняется за ~${hrsTxt(f.hrs)}.`;
-  const n=Math.min(S.models?.[rm]?.n||0,10);return `Поток воздуха посчитается по истории, когда наберётся 10 пар замеров (сейчас ${n}).`}
+  return cap(needTxt(rm))+'.'}
 const st=x=>{if(!x)return{t:'нет данных',c:'var(--mut)'};const T=S.cfg.target;
   return x.rh<=T-5?{t:'Сухо',c:'var(--dry)'}:x.rh<=T?{t:'Норма',c:'var(--okc)'}:x.rh<=T+10?{t:'Влажно',c:'var(--damp)'}:{t:'Сыро',c:'var(--wet)'}};
 
@@ -475,7 +498,7 @@ function renderNums(b,g,o){
   $('delta').textContent=[tx('Гараж',g),tx('Подвал',b)].filter(Boolean).join(' ')||'Сравнение с улицей появится, когда будут показания и погода.';
   const ok=['g','b'].filter(rm=>S.models?.[rm]?.ok);
   $('flows').innerHTML=(ok.length?`<div class="scroll"><table><thead><tr><th>Открытие</th>${ok.map(rm=>`<th>${R[rm].name}</th>`).join('')}</tr></thead><tbody>${LV.slice().reverse().map(L=>`<tr><td><b>${L}%</b></td>${ok.map(rm=>{const f=flowAt(rm,L);return `<td>~${fmt(f.q,f.q<10?1:0)} м³/ч<div class="mut" style="font-size:12px">приток ${fmt(f.vi,2)} · вытяжка ${fmt(f.vo,2)} м/с<br>обмен за ${hrsTxt(f.hrs)}</div></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'')+
-  `<p class="mut" style="font-size:14px">${['g','b'].filter(rm=>!S.models?.[rm]?.ok).map(rm=>`${R[rm].name}: поток посчитается, когда наберётся 10 пар замеров (сейчас ${Math.min(S.models?.[rm]?.n||0,10)}).`).join(' ')} Поток считается по тому, как быстро влажность внутри выравнивается с уличной при разных положениях затворов. Это средний реальный воздухообмен за всё время замеров: с учётом тяги, ветра и щелей. В тихую тёплую погоду поток меньше, в мороз и ветер больше. Объём подвала ${fmt(R.b.vol,0)} м³, гаража — ${fmt(R.g.vol,0)} м³ (меняется в «Настройках»). Скорость воздуха (м/с) указана для одной трубы притока и одной трубы вытяжки: в подвале Ø${R.b.din} и Ø${R.b.dout} мм, в гараже Ø${R.g.din} и Ø${R.g.dout} мм. Через узкую трубу тот же воздух идёт быстрее.</p>`;
+  `<p class="mut" style="font-size:14px">${['g','b'].filter(rm=>!S.models?.[rm]?.ok).map(rm=>`${R[rm].name}: ${needTxt(rm)}.`).join(' ')} Поток считается по тому, как быстро влажность внутри выравнивается с уличной при разных положениях затворов. Это средний реальный воздухообмен за всё время замеров: с учётом тяги, ветра и щелей. В тихую тёплую погоду поток меньше, в мороз и ветер больше. Объём подвала ${fmt(R.b.vol,0)} м³, гаража — ${fmt(R.g.vol,0)} м³ (меняется в «Настройках»). Скорость воздуха (м/с) указана для одной трубы притока и одной трубы вытяжки: в подвале Ø${R.b.din} и Ø${R.b.dout} мм, в гараже Ø${R.g.din} и Ø${R.g.dout} мм. Через узкую трубу тот же воздух идёт быстрее.</p>`;
 }
 function renderDampers(){
   const c=S.dampers.at(-1),keep=dirty?Object.fromEntries(Object.keys(DN).map(k=>[k,$('s_'+k)?.value])):null;
@@ -605,16 +628,18 @@ function renderFacts(){
       f.push([`${nm}: сколько влаги даёт сам`,m.s>0?`${fmt(m.s*v,0)} г воды в сутки`:'почти нисколько',m.s>0?`Столько воды за сутки попадает в воздух ${R[rm].word} с пола, стен${rm==='g'?' и машины':''}, если затворы закрыты (около ${fmt(m.s*v/1000,2)} л). Проветривание должно успевать её выносить.`:'По замерам сырость приходит только с уличным воздухом.']);
       f.push([`${nm}: как сушит проветривание`,`${pct}% за сутки`,`При полностью открытых затворах влажность ${R[rm].word} за сутки проходит примерно ${pct}% пути до уличной. Это поток около ${fmt(flowAt(rm,100).q,1)} м³/ч: весь воздух меняется примерно за ${hrsTxt(flowAt(rm,100).hrs)}.`]);
     }
-    const seg=m?.p||[];
-    if(seg.length){const g={};for(const s of seg)(g[s.op]=g[s.op]||[]).push(s.y);
+    const seg=m?.p||[],sg=seg.filter(s=>s.op!=null);
+    if(sg.length){const g={};for(const s of sg)(g[s.op]=g[s.op]||[]).push(s.y);
       const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,mx=Math.max(...Object.values(g).map(a=>Math.abs(avg(a))),0.01),v=R[rm].vol;
       f.push([`${nm}: что было при каждом положении`,'',`<div class="bars">${LV.slice().reverse().filter(l=>g[l]).map(l=>{const a=avg(g[l]);return `<div><span style="width:40px">${l}%</span><b style="width:${Math.abs(a)/mx*45}%;background:${a<0?'var(--dry)':'var(--wet)'}"></b><span>${Math.abs(a*v)<1?'без изменений':(a<0?'сохнет':'сыреет')+', '+fmt(Math.abs(a*v),0)+' г/сут'}</span></div>`}).join('')}</div><span class="mut">Зелёная полоса — сохло, красная — набирало влагу. Среднее по замерам при разной погоде.</span>`,1]);
+    }
+    if(seg.length){
       const dw=seg.filter(s=>s.dew).length;if(dw)f.push([`${nm}: опасные периоды`,`${dw} из ${seg.length}`,`Столько раз между замерами уличный воздух мог оседать конденсатом на стенах ${R[rm].word}. В такие периоды приложение советует прикрыть затворы до 5%.`]);
     }
   }
   const learn=['g','b'].filter(rm=>!S.models[rm]?.ok);
-  if(learn.length)f.push(['Приложение изучает помещения','',learn.map(rm=>{const n=Math.min(S.models[rm]?.n||0,need);return `<div style="margin-top:6px"><b>${R[rm].name}: ${n} из ${need}</b><div class="prog"><i style="width:${n/need*100}%"></i></div></div>`}).join('')+
-    `<p>Чтобы советовать точнее, приложению нужно ${need} пар замеров по каждому помещению. Пара засчитывается, если между замерами прошло от 3 до 36 часов и затворы за это время не переставляли${sinceTs()?`. Для подвала считаются замеры с ${dd(sinceTs())}, когда постелили плёнку`:''}. Вносите показания 1–2 раза в день и сохраняйте положение затворов после каждой перестановки. Пока обучение идёт, советы строятся по погоде и датчикам — это надёжно, просто без учёта особенностей помещения.</p>`,1]);
+  if(learn.length)f.push(['Приложение изучает помещения','',learn.map(rm=>{const n=Math.min(S.models[rm]?.n||0,need);return `<div style="margin-top:6px"><b>${R[rm].name}: ${n} из ${need}</b><div class="prog"><i style="width:${n/need*100}%"></i></div><span class="mut" style="font-size:14px">${pairNote(rm)}</span></div>`}).join('')+
+    `<p>Чтобы советовать точнее, приложению нужно ${need} пар замеров по каждому помещению. Пара засчитывается, если между замерами прошло от 3 часов до 3 суток${sinceTs()?`. Для подвала считаются замеры с ${dd(sinceTs())}, когда постелили плёнку`:''}. Вносите показания 1–2 раза в день и сохраняйте положение затворов после каждой перестановки. Пока обучение идёт, советы строятся по погоде и датчикам — это надёжно, просто без учёта особенностей помещения.</p>`,1]);
   $('facts').innerHTML=f.length?f.map(([a,b,c,html])=>`<div class="fact"><div class="mut" style="font-size:13px;font-weight:600">${esc(a)}</div>${b?`<div class="big">${esc(b)}</div>`:''}${html?c:`<p>${esc(c)}</p>`}</div>`).join(''):'<p class="mut">Выводы появятся, когда вы внесёте несколько показаний. Вносите их 1–2 раза в день.</p>';
 }
 function renderLog(){
@@ -721,7 +746,7 @@ if(S.cfg.lat!=null&&Date.now()-S.cfg.wxAt>H)getWeather(true);
 setInterval(()=>{if(!document.hidden)render()},5*60e3);
 try{navigator.storage?.persist?.()}catch(_){}
 /* самообновление: телефон может держать старую копию страницы; проверяем свежую и перезагружаемся один раз */
-const VER='2026-12-24a';
+const VER='2026-12-24b';
 if(location.protocol.startsWith('http'))fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('vent:upd')!==m[1]){sessionStorage.setItem('vent:upd',m[1]);location.reload()}}).catch(()=>{});
 }
